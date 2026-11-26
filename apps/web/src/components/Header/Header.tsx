@@ -5,7 +5,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/com
 import { APP_NAV_LINKS, BRAND } from '@/data/theme.config';
 import { dashboardPathFor } from '@/hooks/use-role-base-redirection';
 import useGetCurrentUser from '@/hooks/useGetCurrentUser';
-import { LayoutDashboard, LogIn, Menu, Phone, UserPlus } from 'lucide-react';
+import { LayoutDashboard, Menu, UserPlus } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import HeaderTopBar from './HeaderTopBar';
