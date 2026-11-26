@@ -15,7 +15,7 @@ const BASE = (config.appUrl || 'http://localhost:3000').replace(/\/+$/, '');
 const STATIC_ROUTES: MetadataRoute.Sitemap = [
   { url: `${BASE}/`, priority: 1 },
   { url: `${BASE}/products/`, priority: 0.9 },
-  { url: `${BASE}/about-us/`, priority: 0.5 },
+  { url: `${BASE}/about/`, priority: 0.5 },
   { url: `${BASE}/contact-us/`, priority: 0.5 },
 ];
 

@@ -2,6 +2,7 @@ import ClosingCta from './ClosingCta';
 import Faq from './Faq';
 import FeatureTabs from './FeatureTabs';
 import Hero from './Hero';
+import InvoiceThemes from './InvoiceThemes';
 import Pricing from './Pricing';
 import ProofStrip from './ProofStrip';
 import WhySwitch from './WhySwitch';
@@ -12,6 +13,7 @@ export default function HomeLanding() {
   return (
     <div id="top" className="min-h-screen bg-background text-foreground antialiased">
       <Hero />
+      <InvoiceThemes />
       <ProofStrip />
       <FeatureTabs />
       <Pricing />

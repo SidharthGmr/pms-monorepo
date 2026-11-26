@@ -47,6 +47,13 @@ export const PROOF: ReadonlyArray<{ icon: LucideIcon; value: string; label: stri
   { icon: Languages, value: '9', label: 'Indian languages' },
 ];
 
+export const INVOICE_THEMES = {
+  eyebrow: 'Invoice themes',
+  title: 'Bills that carry your brand',
+  lead: 'The exact templates your printer gets: a GST tax invoice for A4, a classic brand layout, and a slip for the 3-inch POS roll. Every print carries your name, logo and GSTIN.',
+  points: ['Your logo, name and GSTIN on every print', 'GST-ready, with HSN and the amount in words', 'Prints on A4 and 80mm thermal rolls', 'Set your default once in settings'],
+} as const;
+
 export const PRICING = {
   yearlyDiscount: 0.2,
   trustLine: 'No card needed to start. Cancel anytime.',

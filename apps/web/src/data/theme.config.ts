@@ -31,7 +31,7 @@ export const NAV_LINKS = [
   { label: 'Featured', href: '#featured' },
   { label: 'New arrivals', href: '#new-arrivals' },
   { label: 'Blog', href: '#blog' },
-  { label: 'About us', href: '/about-us' },
+  { label: 'About us', href: '/about' },
   { label: 'Contact', href: '/contact-us' },
 ] as const;
 
@@ -40,7 +40,7 @@ export const APP_NAV_LINKS = [
   { label: 'Features', href: '/#features' },
   { label: 'Pricing', href: '/pricing' },
   { label: 'FAQ', href: '/#faq' },
-  { label: 'About us', href: '/about-us' },
+  { label: 'About us', href: '/about' },
   { label: 'Contact', href: '/contact-us' },
 ] as const;
 
@@ -264,8 +264,16 @@ export const FOOTER_COLUMNS = [
   {
     title: 'Company',
     links: [
-      { label: 'About us', href: '/about-us' },
+      { label: 'About us', href: '/about' },
       { label: 'Contact us', href: '/contact-us' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Privacy Policy', href: '/privacy-policy' },
+      { label: 'Terms & Conditions', href: '/terms-and-conditions' },
+      { label: 'Refund Policy', href: '/refund-policy' },
     ],
   },
   {

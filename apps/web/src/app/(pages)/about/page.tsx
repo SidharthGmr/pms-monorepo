@@ -1,143 +1,175 @@
-import PageBanner from '@/components/storefront/page-banner';
+import GradientPanel from '@/components/common/gradient-panel';
+import ClosingCta from '@/components/home/landing/ClosingCta';
+import ProofStrip from '@/components/home/landing/ProofStrip';
+import SectionHeader from '@/components/home/landing/SectionHeader';
 import config from '@/config';
-import { ABOUT, BRAND, TRUST_ITEMS } from '@/data/theme.config';
-import { ArrowRight } from 'lucide-react';
-import { Metadata } from 'next';
-import Link from 'next/link';
+import { INDUSTRIES, PROOF } from '@/data/landing.config';
+import { cn } from '@/lib/utils';
+import { Check, HandCoins, ShieldCheck, Smartphone } from 'lucide-react';
+import type { Metadata } from 'next';
+import Image from 'next/image';
 
 export const metadata: Metadata = {
-  title: `About us - ${config.appName}`,
-  description: ABOUT.banner.description,
+  title: `About - ${config.appName}`,
+  description: 'Why Stocklivo exists: honest billing, inventory and accounting software built for Indian shop counters.',
 };
 
-export default function AboutUsPage() {
-  return (
-    <main>
-      <PageBanner
-        eyebrow={ABOUT.banner.eyebrow}
-        title={ABOUT.banner.title}
-        description={ABOUT.banner.description}
-        crumbs={[{ label: 'Home', href: '/' }, { label: 'About us' }]}
-      />
+// Hero mosaic: four shop photos with caption chips, slightly offset so the row reads as a
+// collage rather than a grid. Indices pick trades that photograph differently.
+const MOSAIC = [0, 1, 3, 4].map((index) => INDUSTRIES[index]);
 
-      {/* The story carries the page; the panel beside it is the same promise in four lines, for
-          anyone who is scanning rather than reading. */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">{ABOUT.story.eyebrow}</span>
-            <h2 className="mt-1.5 max-w-xl text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{ABOUT.story.title}</h2>
-            <div className="mt-5 space-y-4">
-              {ABOUT.story.paragraphs.map((paragraph) => (
-                <p key={paragraph.slice(0, 32)} className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-                  {paragraph}
+const CHAPTERS = [
+  {
+    no: '01',
+    title: 'It started at the counter',
+    body: 'The shops that keep India running still close their day with a bill book, a diary for udhaar and a late-night spreadsheet for the CA. The software that promised to replace them was built for back offices, not for a counter with a queue.',
+    image: INDUSTRIES[6],
+  },
+  {
+    no: '02',
+    title: 'So we built the opposite',
+    body: 'One screen a cashier can learn in a morning. A sale updates stock on its own, posts to the ledger on its own, and lands in the GST report without anyone re-typing it. The shopkeeper sees the counter; the books write themselves underneath.',
+    image: INDUSTRIES[1],
+  },
+  {
+    no: '03',
+    title: 'One system, every trade',
+    body: 'Today Stocklivo bills groceries, medicines, garments, hardware and everything between. Item masters, tax rates and print formats come pre-set for the trade, so a new shop prints its first GST bill the same morning it signs up.',
+    image: INDUSTRIES[4],
+  },
+];
+
+const VALUES = [
+  {
+    icon: Smartphone,
+    title: 'Counter first',
+    body: 'Every feature is judged at the counter with a customer waiting. If it slows the bill down, it does not ship.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Your data, guarded',
+    body: 'Each store sees only its own records, access follows roles, and backups run so a broken phone never means lost books.',
+  },
+  {
+    icon: HandCoins,
+    title: 'Priced for shops',
+    body: 'A free week to try everything, then plans that cost less than a day of chai for the counter. No lock-in, no surprise invoices.',
+  },
+];
+
+const BELIEFS = [
+  'A bill should take seconds, at the counter, on whatever device is there.',
+  'Stock and books should follow from the sale, never be a second job.',
+  'The shop owns its data, and can walk away with it any day.',
+];
+
+export default function AboutPage() {
+  return (
+    <div className="bg-background text-foreground antialiased">
+      <section className="relative isolate overflow-hidden border-b border-border py-16 lg:py-20">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-secondary/5" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(52%_62%_at_86%_14%,hsl(var(--secondary)/0.14),transparent_72%),radial-gradient(44%_54%_at_6%_92%,hsl(var(--primary)/0.08),transparent_70%)]"
+        />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/5 bg-gradient-to-b from-transparent to-background" />
+
+        <div className="container">
+          <SectionHeader
+            eyebrow="About Stocklivo"
+            title="Built for the shops that run India"
+            lead="Billing, stock and books in one screen, so the counter moves fast and the CA gets clean numbers."
+          />
+
+          <div className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">
+            <div className="relative flex min-h-[280px] flex-col justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary to-secondary/60 p-7 text-primary-foreground shadow-lg shadow-primary/20 sm:min-h-0">
+              <p className="text-sm font-semibold text-primary-foreground/75">Trusted by</p>
+              <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight">{PROOF[0].value}</p>
+              <p className="mt-2 max-w-[12rem] text-sm text-primary-foreground/80">shops billing daily across India</p>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgb(255_255_255/0.14)_1px,transparent_1px)] [background-size:14px_14px] [mask-image:radial-gradient(ellipse_at_bottom_right,black,transparent_60%)]"
+              />
+              <div aria-hidden className="pointer-events-none absolute -bottom-12 -right-12 h-40 w-40 rounded-full border-[14px] border-primary-foreground/10" />
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-border shadow-md">
+              <Image src={MOSAIC[0].image} alt={MOSAIC[0].alt} width={800} height={600} className="h-full min-h-[260px] w-full object-cover" />
+            </div>
+
+            <div className="flex flex-col gap-4">
+              <div className="flex-1 overflow-hidden rounded-2xl border border-border shadow-md">
+                <Image src={MOSAIC[3].image} alt={MOSAIC[3].alt} width={800} height={600} className="h-full min-h-[140px] w-full object-cover" />
+              </div>
+              <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-secondary to-secondary/70 p-5 text-secondary-foreground shadow-lg shadow-secondary/20">
+                <p className="text-lg font-bold leading-snug">
+                  Secure. Reliable.
+                  <span className="block">Always with you.</span>
                 </p>
-              ))}
+                <span className="ml-auto flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-secondary-foreground/30 bg-secondary-foreground/10">
+                  <ShieldCheck className="h-8 w-8" strokeWidth={1.8} />
+                </span>
+              </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <aside className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-7">
-            <h3 className="text-sm font-bold uppercase tracking-wide text-foreground">What you can count on</h3>
-            <ul className="mt-5 space-y-4">
-              {TRUST_ITEMS.map(({ icon: Icon, label }) => (
-                <li key={label} className="flex items-center gap-3">
-                  <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="h-5 w-5" />
+      <section className="py-16 lg:py-24">
+        <div className="container">
+          <SectionHeader eyebrow="Our story" title="It started with an observation" />
+
+          <div className="mx-auto mt-12 max-w-5xl space-y-14 lg:space-y-20">
+            {CHAPTERS.map((chapter, index) => (
+              <div key={chapter.no} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+                <div className={cn(index % 2 === 1 && 'lg:order-2')}>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">Chapter {chapter.no}</p>
+                  <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{chapter.title}</h3>
+                  <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{chapter.body}</p>
+                </div>
+                <div className={cn('overflow-hidden rounded-xl border border-border shadow-md', index % 2 === 1 && 'lg:order-1')}>
+                  <Image src={chapter.image.image} alt={chapter.image.alt} width={800} height={600} className="aspect-[16/10] w-full object-cover" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <ProofStrip />
+
+      <section className="py-16 lg:py-24">
+        <div className="container">
+          <SectionHeader eyebrow="How we work" title="Three rules decide what ships" />
+          <div className="mx-auto mt-10 grid max-w-5xl divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-sm lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+            {VALUES.map((value) => (
+              <div key={value.title} className="p-6 sm:p-7">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <value.icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 text-base font-semibold text-foreground">{value.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{value.body}</p>
+              </div>
+            ))}
+          </div>
+
+          <GradientPanel className="mx-auto mt-6 max-w-5xl rounded-xl border border-border p-6 shadow-sm sm:p-7">
+            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">What we believe</h3>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+              {BELIEFS.map((belief) => (
+                <li key={belief.slice(0, 32)} className="flex items-start gap-2.5 text-sm font-medium text-foreground">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary/15 text-secondary">
+                    <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
-                  <span className="text-sm font-medium text-foreground">{label}</span>
+                  {belief}
                 </li>
               ))}
             </ul>
-
-            <p className="mt-6 border-t border-border/70 pt-5 text-sm leading-relaxed text-muted-foreground">{BRAND.tagline}</p>
-          </aside>
+          </GradientPanel>
         </div>
       </section>
 
-      <section className="border-y border-border/70 bg-muted/30">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">How we keep the catalogue honest</h2>
-          <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">Four things the shop does differently, and none of them are optional.</p>
-
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {ABOUT.pillars.map(({ icon: Icon, title, body }) => (
-              <li key={title} className="group rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
-                <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary/15 text-secondary">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 text-sm font-bold text-foreground">{title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Numbered, because the order is the point: price and stock are fixed to the order at
-          the moment it is raised, not at the moment it ships. */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">From the shelf to your door</h2>
-
-        <ol className="relative mt-8 grid gap-6 md:grid-cols-3">
-          <span aria-hidden className="absolute left-0 right-0 top-6 hidden border-t border-dashed border-border md:block" />
-          {ABOUT.steps.map(({ icon: Icon, title, body }, index) => (
-            <li key={title} className="relative">
-              <div className="flex items-center gap-3">
-                <span aria-hidden className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-border/70 bg-card text-primary shadow-sm">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Step {index + 1}</span>
-              </div>
-              <h3 className="mt-4 text-base font-bold text-foreground">{title}</h3>
-              <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">{body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {ABOUT.contact.map(({ icon: Icon, label, key }) => (
-            <div key={label} className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
-              <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Icon className="h-4 w-4" />
-              </span>
-              <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{label}</p>
-              <p className="mt-0.5 break-words text-sm font-medium text-foreground">{BRAND[key]}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="relative isolate overflow-hidden rounded-3xl bg-storefront-surface px-6 py-12 text-storefront-surface-foreground shadow-xl sm:px-10">
-          <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-storefront-accent/25 blur-[120px]" />
-          <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-primary/40 blur-[120px]" />
-
-          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <div className="min-w-0">
-              <h2 className="max-w-lg text-2xl font-extrabold tracking-tight text-storefront-surface-heading sm:text-3xl">{ABOUT.cta.title}</h2>
-              <p className="mt-2 max-w-lg text-sm leading-relaxed text-storefront-surface-muted">{ABOUT.cta.body}</p>
-            </div>
-
-            <div className="flex shrink-0 flex-wrap items-center gap-3">
-              <Link
-                href={ABOUT.cta.primary.href}
-                className="group inline-flex h-12 items-center gap-2 rounded-full bg-storefront-accent px-7 text-sm font-bold text-storefront-accent-foreground shadow-lg transition-all hover:bg-storefront-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-storefront-accent focus-visible:ring-offset-2 focus-visible:ring-offset-storefront-surface"
-              >
-                {ABOUT.cta.primary.label}
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                href={ABOUT.cta.secondary.href}
-                className="inline-flex h-12 items-center rounded-full border border-storefront-surface-border px-6 text-sm font-semibold text-storefront-surface-heading transition-colors hover:bg-white/5"
-              >
-                {ABOUT.cta.secondary.label}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+      <ClosingCta />
+    </div>
   );
 }

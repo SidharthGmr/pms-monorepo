@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Anchor jumps (header links, back-to-top, policy index) glide instead of snapping; visitors
+   who prefer reduced motion keep the instant jump. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @layer base {
   :root {
 

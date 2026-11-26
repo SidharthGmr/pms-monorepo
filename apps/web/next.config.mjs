@@ -72,6 +72,11 @@ const nextConfig = {
         destination: '/gmr',
         permanent: true,
       },
+      {
+        source: '/about-us',
+        destination: '/about',
+        permanent: true,
+      },
     ];
   },
 };
