@@ -1,12 +1,11 @@
-import Storefront from '@/components/storefront';
+import HomeLanding from '@/components/home/landing';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Stocklivo - Your online store. Every product tracked.',
-  description: 'Browse the full catalogue with live prices and real stock counts on every product.',
+  title: 'Stocklivo - GST billing, inventory and accounting for Indian shops',
+  description: 'Raise GST invoices in seconds, keep stock updated automatically and have your books ready for the accountant.',
 };
 
 export default function Page() {
-  return <Storefront />;
+  return <HomeLanding />;
 }
-

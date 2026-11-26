@@ -1,12 +1,17 @@
 import { BRAND, FOOTER_COLUMNS } from '@/data/theme.config';
-import { Headphones, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowUp, Headphones, Mail, MapPin, Phone } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 export default function Footer() {
   return (
-    <footer id="footer" className="bg-storefront-surface text-storefront-surface-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <footer id="footer" className="relative overflow-hidden bg-storefront-surface text-storefront-surface-foreground">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgb(255_255_255/0.04)_1px,transparent_1px)] [background-size:20px_20px]"
+      />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-storefront-accent/60 to-transparent" />
+      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-5">
           {/* The brand block reads as one unit: mark, then what it does, then where to find it.
               The light cut of the logo is used because the navy half of the standard one would
@@ -25,13 +30,17 @@ export default function Footer() {
                 <MapPin className="h-4 w-4 shrink-0" />
                 {BRAND.address}
               </p>
-              <p className="flex items-center gap-2">
-                <Phone className="h-4 w-4 shrink-0" />
-                {BRAND.phone}
+              <p>
+                <a href={`tel:${BRAND.phone}`} className="flex items-center gap-2 transition-colors hover:text-storefront-surface-heading">
+                  <Phone className="h-4 w-4 shrink-0" />
+                  {BRAND.phone}
+                </a>
               </p>
-              <p className="flex items-center gap-2">
-                <Mail className="h-4 w-4 shrink-0" />
-                {BRAND.email}
+              <p>
+                <a href={`mailto:${BRAND.email}`} className="flex items-center gap-2 transition-colors hover:text-storefront-surface-heading">
+                  <Mail className="h-4 w-4 shrink-0" />
+                  {BRAND.email}
+                </a>
               </p>
             </address>
           </div>
@@ -41,10 +50,10 @@ export default function Footer() {
               <h4 className="text-sm font-semibold text-storefront-surface-heading">{column.title}</h4>
               <ul className="space-y-2">
                 {column.links.map((link) => (
-                  <li key={link}>
-                    <a href="#top" className="text-sm text-storefront-surface-muted transition-colors hover:text-storefront-surface-heading">
-                      {link}
-                    </a>
+                  <li key={link.label}>
+                    <Link href={link.href} className="text-sm text-storefront-surface-muted transition-colors hover:text-storefront-surface-heading">
+                      {link.label}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -56,9 +65,18 @@ export default function Footer() {
           <p>
             © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
           </p>
-          <div className="flex items-center gap-4">
-            <Headphones className="h-4 w-4" />
-            <span className="text-xs">{BRAND.supportNote}</span>
+          <div className="flex items-center gap-5">
+            <span className="flex items-center gap-2 text-xs">
+              <Headphones className="h-4 w-4" />
+              {BRAND.supportNote}
+            </span>
+            <a
+              href="#top"
+              className="flex items-center gap-1.5 text-xs font-medium text-storefront-surface-muted transition-colors hover:text-storefront-surface-heading"
+            >
+              <ArrowUp className="h-3.5 w-3.5" />
+              Back to top
+            </a>
           </div>
         </div>
       </div>

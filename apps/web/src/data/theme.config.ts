@@ -1,11 +1,26 @@
-import { BadgeCheck, Boxes, ClipboardList, Headphones, History, Mail, MapPin, Phone, RotateCcw, ShieldCheck, ShoppingBag, Tag, Truck, type LucideIcon } from 'lucide-react';
+import {
+  BadgeCheck,
+  Boxes,
+  ClipboardList,
+  Headphones,
+  History,
+  Mail,
+  MapPin,
+  Phone,
+  RotateCcw,
+  ShieldCheck,
+  ShoppingBag,
+  Tag,
+  Truck,
+  type LucideIcon,
+} from 'lucide-react';
 
 export const BRAND = {
   name: 'Stocklivo',
   tagline: 'Your online store. Every product tracked.',
-  utilityMessage: 'Free shipping on every prepaid order',
-  phone: '+91 0123 456 789',
-  email: 'demo@example.com',
+  utilityMessage: 'One store. GST billing, stock and accounts included.',
+  phone: '+91 7070702021',
+  email: 'websidharth@gmail.com',
   address: 'Mega Store, Centre France',
   supportNote: 'Support available 24/7',
 } as const;
@@ -16,6 +31,14 @@ export const NAV_LINKS = [
   { label: 'Featured', href: '#featured' },
   { label: 'New arrivals', href: '#new-arrivals' },
   { label: 'Blog', href: '#blog' },
+  { label: 'About us', href: '/about-us' },
+  { label: 'Contact', href: '/contact-us' },
+] as const;
+
+export const APP_NAV_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'Features', href: '/#features' },
+  { label: 'FAQ', href: '/#faq' },
   { label: 'About us', href: '/about-us' },
   { label: 'Contact', href: '/contact-us' },
 ] as const;
@@ -156,15 +179,43 @@ export const ABOUT = {
     ],
   },
   pillars: [
-    { icon: Boxes, title: 'Live stock counts', body: 'Stock moves as orders and deliveries happen, so the number on a product is the number in the building.' },
-    { icon: History, title: 'Dated price history', body: 'Every price change is recorded with the period it applied to. Your order is priced by the one that was live when you placed it.' },
-    { icon: ShieldCheck, title: 'Genuine products', body: 'Stock is received against a supplier invoice before it can be sold, so what ships is what was bought in.' },
-    { icon: RotateCcw, title: 'Returns without a fight', body: 'Seven days to change your mind, and the return lands back on the same record the sale came from.' },
+    {
+      icon: Boxes,
+      title: 'Live stock counts',
+      body: 'Stock moves as orders and deliveries happen, so the number on a product is the number in the building.',
+    },
+    {
+      icon: History,
+      title: 'Dated price history',
+      body: 'Every price change is recorded with the period it applied to. Your order is priced by the one that was live when you placed it.',
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Genuine products',
+      body: 'Stock is received against a supplier invoice before it can be sold, so what ships is what was bought in.',
+    },
+    {
+      icon: RotateCcw,
+      title: 'Returns without a fight',
+      body: 'Seven days to change your mind, and the return lands back on the same record the sale came from.',
+    },
   ],
   steps: [
-    { icon: ShoppingBag, title: 'Browse what is really there', body: 'The catalogue lists sellable variants only, each with its current price and stock.' },
-    { icon: ClipboardList, title: 'Place the order', body: 'Prices are locked to the order the moment it is raised, and an invoice is issued against it.' },
-    { icon: Truck, title: 'Track it to the door', body: 'The order moves through confirmed, shipped and delivered, and the stock count moves with it.' },
+    {
+      icon: ShoppingBag,
+      title: 'Browse what is really there',
+      body: 'The catalogue lists sellable variants only, each with its current price and stock.',
+    },
+    {
+      icon: ClipboardList,
+      title: 'Place the order',
+      body: 'Prices are locked to the order the moment it is raised, and an invoice is issued against it.',
+    },
+    {
+      icon: Truck,
+      title: 'Track it to the door',
+      body: 'The order moves through confirmed, shipped and delivered, and the stock count moves with it.',
+    },
   ],
   contact: [
     { icon: MapPin, label: 'Visit us', key: 'address' },
@@ -200,9 +251,28 @@ export const CONTACT = {
 } as const;
 
 export const FOOTER_COLUMNS = [
-  { title: 'Your account', links: ['Search', 'About us', 'Delivery information', 'Contact', 'FAQs'] },
-  { title: 'Information', links: ['Size chart', 'Shipping', 'Legal notice', 'Delivery', 'Sitemap'] },
-  { title: 'Quick links', links: ['Privacy policy', 'Refund policy', 'Shipping policy', 'Terms of service'] },
+  {
+    title: 'Product',
+    links: [
+      { label: 'Features', href: '/#features' },
+      { label: 'FAQ', href: '/#faq' },
+      { label: 'Browse products', href: '/products' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About us', href: '/about-us' },
+      { label: 'Contact us', href: '/contact-us' },
+    ],
+  },
+  {
+    title: 'Get started',
+    links: [
+      { label: 'Sign up free', href: '/sign-up' },
+      { label: 'Log in', href: '/login' },
+    ],
+  },
 ] as const;
 
 /** The storefront lists sellable SKUs, so sorting is over variant columns, not product ones. */

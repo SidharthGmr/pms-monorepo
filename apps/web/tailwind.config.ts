@@ -152,6 +152,58 @@ const config = {
   					'background-position': 'right center'
   				}
   			},
+  			'fade-up': {
+  				from: {
+  					opacity: '0',
+  					transform: 'translateY(14px)'
+  				},
+  				to: {
+  					opacity: '1',
+  					transform: 'translateY(0)'
+  				}
+  			},
+  			'draw-line': {
+  				from: {
+  					'stroke-dashoffset': '320'
+  				},
+  				to: {
+  					'stroke-dashoffset': '0'
+  				}
+  			},
+  			'ring-drift': {
+  				from: {
+  					transform: 'translate(0, 0) scale(1)'
+  				},
+  				to: {
+  					transform: 'translate(12px, 18px) scale(1.06)'
+  				}
+  			},
+  			'ring-drift-rev': {
+  				from: {
+  					transform: 'translate(0, 0) scale(1)'
+  				},
+  				to: {
+  					transform: 'translate(-14px, -16px) scale(1.05)'
+  				}
+  			},
+  			'tab-progress': {
+  				from: {
+  					transform: 'scaleX(0)'
+  				},
+  				to: {
+  					transform: 'scaleX(1)'
+  				}
+  			},
+  			'chip-in': {
+  				from: {
+  					opacity: '0',
+  					transform: 'translateY(8px) scale(0.95)'
+  				},
+  				to: {
+  					opacity: '1',
+  					transform: 'translateY(0) scale(1)'
+  				}
+  			},
   			'bell-ring': {
   				'0%, 55%, 100%': {
   					transform: 'rotate(0deg)'
@@ -187,7 +239,13 @@ const config = {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
   			'gradient-bg': 'gradient 50s ease infinite',
-  			'bell-ring': 'bell-ring 2.5s ease-in-out infinite'
+  			'bell-ring': 'bell-ring 2.5s ease-in-out infinite',
+  			'fade-up': 'fade-up 0.6s ease-out both',
+  			'tab-progress': 'tab-progress 3s linear forwards',
+  			'draw-line': 'draw-line 0.7s ease-out 0.9s both',
+  			'ring-drift': 'ring-drift 11s ease-in-out infinite alternate',
+  			'ring-drift-rev': 'ring-drift-rev 13s ease-in-out infinite alternate',
+  			'chip-in': 'chip-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both'
   		},
   		backgroundImage: {
   			'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))'
