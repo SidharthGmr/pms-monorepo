@@ -7,7 +7,7 @@ import { BellRing, Check, MessageCircle, Printer } from 'lucide-react';
 
 function Frame({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-xl border border-border bg-card shadow-[0_20px_45px_-18px_rgb(15_23_42/0.25)]">
+    <div className="w-full max-w-sm overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-[0_20px_45px_-18px_rgb(15_23_42/0.25)]">
       <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</span>
         <span className="flex gap-1" aria-hidden>

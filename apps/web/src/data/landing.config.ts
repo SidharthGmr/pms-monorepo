@@ -47,6 +47,58 @@ export const PROOF: ReadonlyArray<{ icon: LucideIcon; value: string; label: stri
   { icon: Languages, value: '9', label: 'Indian languages' },
 ];
 
+export const PRICING = {
+  yearlyDiscount: 0.2,
+  trustLine: 'No card needed to start. Cancel anytime.',
+  plans: [
+    {
+      key: 'free',
+      name: 'Free',
+      tagline: 'Try everything for 7 days',
+      monthly: 0,
+      note: 'Full access for 7 days',
+      cta: { label: 'Start free trial', href: '/sign-up' },
+      includesLabel: 'Includes',
+      features: ['Every Pro feature unlocked', 'One store with your full catalogue', 'GST invoices, stock and dues', 'No card needed'],
+      featured: false,
+    },
+    {
+      key: 'plus',
+      name: 'Plus',
+      tagline: 'For a single shop counter',
+      monthly: 100,
+      note: 'Per store, per month',
+      cta: { label: 'Get Plus', href: '/sign-up' },
+      includesLabel: 'Includes',
+      features: [
+        'GST billing on A4 and thermal',
+        'Live stock with low-stock alerts',
+        'Party dues and payment tracking',
+        'Day book and daily summary',
+        'Two staff logins',
+      ],
+      featured: false,
+    },
+    {
+      key: 'pro',
+      name: 'Pro',
+      tagline: 'For growing shops and chains',
+      monthly: 500,
+      note: 'Per account, per month',
+      cta: { label: 'Get Pro', href: '/sign-up' },
+      includesLabel: 'Everything in Plus, and',
+      features: [
+        'Ledgers, P&L and GST reports',
+        'Multiple stores in one account',
+        'Unlimited staff with role-based access',
+        'Staff attendance and salary',
+        'Priority support',
+      ],
+      featured: true,
+    },
+  ],
+} as const;
+
 export const CLOSING_CTA = {
   title: 'Bill your first customer today',
   lead: 'Create your store, add your top-selling items and print the first GST bill, all in one sitting. Parties, barcodes and opening stock can wait for a quiet hour.',

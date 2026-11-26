@@ -2,7 +2,7 @@ import ClosingCta from './ClosingCta';
 import Faq from './Faq';
 import FeatureTabs from './FeatureTabs';
 import Hero from './Hero';
-import Industries from './Industries';
+import Pricing from './Pricing';
 import ProofStrip from './ProofStrip';
 import WhySwitch from './WhySwitch';
 
@@ -14,7 +14,7 @@ export default function HomeLanding() {
       <Hero />
       <ProofStrip />
       <FeatureTabs />
-      <Industries />
+      <Pricing />
       <WhySwitch />
       <Faq />
       <ClosingCta />

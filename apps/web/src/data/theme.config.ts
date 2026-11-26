@@ -38,6 +38,7 @@ export const NAV_LINKS = [
 export const APP_NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'Features', href: '/#features' },
+  { label: 'Pricing', href: '/pricing' },
   { label: 'FAQ', href: '/#faq' },
   { label: 'About us', href: '/about-us' },
   { label: 'Contact', href: '/contact-us' },
@@ -255,6 +256,7 @@ export const FOOTER_COLUMNS = [
     title: 'Product',
     links: [
       { label: 'Features', href: '/#features' },
+      { label: 'Pricing', href: '/pricing' },
       { label: 'FAQ', href: '/#faq' },
       { label: 'Browse products', href: '/products' },
     ],
