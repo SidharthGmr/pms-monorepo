@@ -1,13 +1,15 @@
 'use client';
 
+import { downloadTemplateBill, templateBillBlobUrl } from '@/components/features/orders/template-bill';
 import ClassicTemplate from '@/components/features/settings/invoice-templates/classic';
 import ReceiptTemplate from '@/components/features/settings/invoice-templates/receipt';
 import { SAMPLE_INVOICE } from '@/components/features/settings/invoice-templates/sample-data';
 import TaxTemplate from '@/components/features/settings/invoice-templates/tax';
+import { Button } from '@/components/ui/button';
 import { INVOICE_THEMES } from '@/data/landing.config';
 import { cn } from '@/lib/utils';
 import { INVOICE_TEMPLATE_META } from '@pms/types';
-import { Check, FileText, ReceiptIndianRupee, ReceiptText } from 'lucide-react';
+import { Check, Download, ExternalLink, FileText, ReceiptIndianRupee, ReceiptText } from 'lucide-react';
 import { useState } from 'react';
 import SectionHeader from './SectionHeader';
 
@@ -18,9 +20,9 @@ import SectionHeader from './SectionHeader';
 // driven by the progress bar on the active tab; hovering pauses the tour and a manual pick
 // stops it, same as the features section.
 const TEMPLATES = [
-  { key: 'tax', label: 'Tax Invoice', badge: 'Default', icon: ReceiptIndianRupee },
-  { key: 'classic', label: 'Classic', badge: null, icon: FileText },
-  { key: 'receipt', label: 'POS Receipt', badge: null, icon: ReceiptText },
+  { key: 'tax', label: 'Tax Invoice', badge: 'Default', icon: ReceiptIndianRupee, component: TaxTemplate },
+  { key: 'classic', label: 'Classic', badge: null, icon: FileText, component: ClassicTemplate },
+  { key: 'receipt', label: 'POS Receipt', badge: null, icon: ReceiptText, component: ReceiptTemplate },
 ] as const;
 
 type TemplateKey = (typeof TEMPLATES)[number]['key'];
@@ -58,10 +60,41 @@ export default function InvoiceThemes() {
 
   const advance = () => setTemplateKey(TEMPLATES[(activeIndex + 1) % TEMPLATES.length].key);
 
+  // Both CTAs render the selected template with the same shared sample invoice shown in the
+  // peek, via the orders' bill pipeline. The preview tab must open synchronously inside the
+  // click or popup blockers eat it; the blob URL lands in it once the PDF has rendered.
+  const [busy, setBusy] = useState<'download' | 'preview' | null>(null);
+  const pdfOptions = () => ({ template: TEMPLATES[activeIndex].component, width: meta?.width });
+
+  const downloadSample = async () => {
+    setAutoPlay(false);
+    setBusy('download');
+    try {
+      await downloadTemplateBill(SAMPLE_INVOICE, undefined, `sample-${templateKey}-invoice.pdf`, pdfOptions());
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const previewSample = async () => {
+    setAutoPlay(false);
+    setBusy('preview');
+    const tab = window.open('', '_blank');
+    try {
+      const url = await templateBillBlobUrl(SAMPLE_INVOICE, undefined, pdfOptions());
+      if (tab) tab.location.href = url;
+      else window.open(url, '_blank');
+    } catch {
+      tab?.close();
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
-    <section className="border-y border-border bg-muted/40 py-16 lg:py-24">
+    <section className=" pb-16 lg:pb-24">
       <div className="container">
-        <SectionHeader eyebrow={INVOICE_THEMES.eyebrow} title={INVOICE_THEMES.title} lead={INVOICE_THEMES.lead} />
+        <SectionHeader title={INVOICE_THEMES.title} />
 
         <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
           <div role="tablist" aria-label="Invoice layout" className="mt-10 flex flex-wrap justify-center gap-2">
@@ -107,17 +140,6 @@ export default function InvoiceThemes() {
             })}
           </div>
 
-          <ul className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-2.5">
-            {INVOICE_THEMES.points.map((point) => (
-              <li key={point} className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary/15 text-secondary">
-                  <Check className="h-3 w-3" strokeWidth={3} />
-                </span>
-                {point}
-              </li>
-            ))}
-          </ul>
-
           <div className="mx-auto mt-10 max-w-4xl">
             <div className="relative flex min-h-[560px] items-center justify-center overflow-hidden rounded-xl border border-border bg-gradient-to-br from-primary/[0.06] via-secondary/[0.07] to-primary/[0.04] p-6 shadow-sm sm:p-8">
               <div
@@ -147,7 +169,42 @@ export default function InvoiceThemes() {
               </div>
             </div>
             {meta && <p className="mt-4 text-center text-sm text-muted-foreground">{meta.description}</p>}
+
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <Button
+                type="button"
+                icon={Download}
+                iconPlacement="left"
+                loading={busy === 'download'}
+                disabled={busy !== null}
+                onClick={() => void downloadSample()}
+              >
+                Download sample
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                icon={ExternalLink}
+                iconPlacement="left"
+                loading={busy === 'preview'}
+                disabled={busy !== null}
+                onClick={() => void previewSample()}
+              >
+                Preview invoice
+              </Button>
+            </div>
           </div>
+
+          <ul className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-2.5">
+            {INVOICE_THEMES.points.map((point) => (
+              <li key={point} className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary/15 text-secondary">
+                  <Check className="h-3 w-3" strokeWidth={3} />
+                </span>
+                {point}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

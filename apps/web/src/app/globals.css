@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Replaces Tailwind's container plugin, which is off in tailwind.config.ts. The header, the
+   footer and most pages wrap content in `mx-auto max-w-7xl px-4 sm:px-6 lg:px-8`; this is the
+   same thing under a shorter name, so the two never disagree about where a page edge is. */
+@layer components {
+  .container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+}
+
 /* Anchor jumps (header links, back-to-top, policy index) glide instead of snapping; visitors
    who prefer reduced motion keep the instant jump. */
 @media (prefers-reduced-motion: no-preference) {

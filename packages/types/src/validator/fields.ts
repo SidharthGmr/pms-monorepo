@@ -100,6 +100,22 @@ export const phoneField = (required = false) => {
 };
 
 /**
+ * How an Indian mobile is written down: five digits, a space, five more. Not the US
+ * "(999) 999-9999" shape.
+ *
+ * `INDIAN_MOBILE_MASK` is in react-input-mask's notation, where `9` means "one digit", so it
+ * doubles as the placeholder a visitor sees. Storage is unaffected - `phoneField` still
+ * normalises to ten bare digits, and this is only for typing and display.
+ */
+export const INDIAN_MOBILE_MASK = "99999 99999";
+
+/** 9876543210 -> "98765 43210". Anything that is not an Indian mobile is returned untouched. */
+export const formatIndianPhone = (value: string) => {
+  const digits = normalizeIndianPhone(value);
+  return INDIAN_MOBILE.test(digits) ? `${digits.slice(0, 5)} ${digits.slice(5)}` : value;
+};
+
+/**
  * A 15-character GST registration: state code, PAN, entity digit, Z, check digit. Uppercased
  * before the check so a lowercase paste still passes, and empty stays allowed - registration
  * is optional, printing an invalid one on an invoice is not.

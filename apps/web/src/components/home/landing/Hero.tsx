@@ -7,7 +7,7 @@ import { CardDescription } from '@/components/ui/card';
 
 export default function Hero() {
   return (
-    <section className="relative isolate overflow-hidden border-b border-border bg-background">
+    <section className="relative isolate overflow-hidden  bg-background">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-secondary/5" />
       <div
         aria-hidden
@@ -56,7 +56,12 @@ export default function Hero() {
             <Button asChild size="lg" icon={ArrowRight}>
               <Link href={LANDING_HERO.primary.href}>{LANDING_HERO.primary.label}</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 gap-2.5 pl-2.5 pr-6 text-base font-medium hover:border-secondary/40 hover:bg-secondary/5">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="h-12 gap-2.5 pl-2.5 pr-6 text-base font-medium hover:border-secondary/40 hover:bg-secondary/5"
+            >
               <a href={LANDING_HERO.secondary.href}>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/12 text-secondary">
                   <Play className="fill-current" />

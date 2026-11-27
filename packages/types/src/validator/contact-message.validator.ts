@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { ContactMessageStatusEnum } from "../enum/contact-message-status.enum";
+import {
+  emailField,
+  personNameField,
+  phoneField,
+  requiredString,
+} from "./fields";
 
 /**
  * Flat field schema, shared by the web form and the API.
@@ -8,15 +14,20 @@ import { ContactMessageStatusEnum } from "../enum/contact-message-status.enum";
  * wrapped schema can never match and the form silently refuses to submit.
  * The API gets the wrapped exports below, because `validate()` parses
  * `{ body, query, params }`. Same rules either way - one source of truth.
+ *
+ * Rules come from `./fields` so a name, an email or a phone number is judged the same here
+ * as on sign-up and on a supplier: the phone is normalised to ten digits rather than stored
+ * however it was typed, and the length caps that the column needs stay chained on top.
  */
 export const contactMessageFields = z.object({
-  name: z.string().trim().min(1, "Your name is required").max(100, "Name must be 100 characters or fewer"),
-  email: z.string().trim().min(1, "Your email is required").email("Enter a valid email address").max(254, "Email must be 254 characters or fewer"),
-  phone: z
-    .preprocess((v) => (v === "" || v == null ? null : v), z.string().trim().max(20, "Phone must be 20 characters or fewer").nullable())
-    .optional(),
-  subject: z.string().trim().min(1, "A subject is required").max(150, "Subject must be 150 characters or fewer"),
-  message: z.string().trim().min(10, "Tell us a little more - at least 10 characters").max(4000, "Message must be 4000 characters or fewer"),
+  name: personNameField(),
+  email: emailField().max(254, "Email must be 254 characters or fewer"),
+  phone: phoneField(),
+  subject: requiredString("A subject is required", 150),
+  message: requiredString("A message is required", 500).min(
+    10,
+    "Tell us a little more - at least 10 characters",
+  ),
 });
 
 export const ContactMessageValidator = z.object({

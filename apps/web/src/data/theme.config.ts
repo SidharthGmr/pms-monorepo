@@ -218,12 +218,6 @@ export const ABOUT = {
       body: 'The order moves through confirmed, shipped and delivered, and the stock count moves with it.',
     },
   ],
-  contact: [
-    { icon: MapPin, label: 'Visit us', key: 'address' },
-    { icon: Phone, label: 'Call us', key: 'phone' },
-    { icon: Mail, label: 'Email us', key: 'email' },
-    { icon: Headphones, label: 'Support', key: 'supportNote' },
-  ],
   cta: {
     title: 'See the catalogue for yourself',
     body: 'Every product below is priced and counted as of right now.',
@@ -241,6 +235,8 @@ export const CONTACT = {
   form: {
     title: 'Send us a message',
     body: 'Fill this in and it lands straight in the shop admin. We reply to the email you give here.',
+    topicsLabel: 'Common topics',
+    topics: ['Help with an order', 'Pricing & plans', 'GST & billing', 'Moving from Tally or Excel', 'Something else'],
     cta: 'Send message',
     successTitle: 'Message sent',
     successBody: 'Thanks for writing in. We have your message and will reply to your email shortly.',
@@ -249,6 +245,15 @@ export const CONTACT = {
     title: 'Other ways to reach us',
     body: 'Prefer to talk? The desk picks up during store hours, and email is answered every day.',
   },
+  // Each row reads its value out of BRAND by `key`; `as` picks the link scheme, and 'text'
+  // renders a plain value. Moved here from ABOUT, which was the only place it lived and not
+  // the block the contact page should be reading.
+  channels: [
+    { icon: MapPin, label: 'Visit us', key: 'address', as: 'text' },
+    { icon: Phone, label: 'Call us', key: 'phone', as: 'tel' },
+    { icon: Mail, label: 'Email us', key: 'email', as: 'mailto' },
+    { icon: Headphones, label: 'Support', key: 'supportNote', as: 'text' },
+  ],
 } as const;
 
 export const FOOTER_COLUMNS = [
@@ -258,6 +263,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Features', href: '/#features' },
       { label: 'Pricing', href: '/pricing' },
       { label: 'FAQ', href: '/#faq' },
+      { label: 'GST calculator', href: '/tools/gst-calculator' },
       { label: 'Browse products', href: '/products' },
     ],
   },

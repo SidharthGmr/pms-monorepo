@@ -51,7 +51,12 @@ export const INVOICE_THEMES = {
   eyebrow: 'Invoice themes',
   title: 'Bills that carry your brand',
   lead: 'The exact templates your printer gets: a GST tax invoice for A4, a classic brand layout, and a slip for the 3-inch POS roll. Every print carries your name, logo and GSTIN.',
-  points: ['Your logo, name and GSTIN on every print', 'GST-ready, with HSN and the amount in words', 'Prints on A4 and 80mm thermal rolls', 'Set your default once in settings'],
+  points: [
+    'Your logo, name and GSTIN on every print',
+    'GST-ready, with HSN and the amount in words',
+    'Prints on A4 and 80mm thermal rolls',
+    'Set your default once in settings',
+  ],
 } as const;
 
 export const PRICING = {
@@ -188,6 +193,60 @@ export const FEATURES: readonly LandingFeature[] = [
     points: ['Role-based access', 'Multiple stores under one account', 'Staff attendance and salary', 'Works on phone, tablet and desktop'],
   },
 ];
+
+// One soft tint per card, applied by index - the multi-colour boxes the feature tabs use on
+// the homepage, shared so other pages can reuse the exact same recipe. Written out in full
+// because Tailwind's JIT scans for literal class names.
+export const CARD_TINTS = [
+  {
+    card: 'border-amber-500/30 bg-amber-500/10 hover:border-amber-500/50',
+    icon: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+    ghost: 'text-amber-600/10 dark:text-amber-400/10',
+    solid: 'border-amber-500 bg-amber-500/20 shadow-amber-500/20',
+    panel: 'border-amber-500/40 bg-amber-500/10 shadow-amber-500/10',
+    bar: 'bg-amber-600/70',
+  },
+  {
+    card: 'border-emerald-500/30 bg-emerald-500/10 hover:border-emerald-500/50',
+    icon: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+    ghost: 'text-emerald-600/10 dark:text-emerald-400/10',
+    solid: 'border-emerald-500 bg-emerald-500/20 shadow-emerald-500/20',
+    panel: 'border-emerald-500/40 bg-emerald-500/10 shadow-emerald-500/10',
+    bar: 'bg-emerald-600/70',
+  },
+  {
+    card: 'border-blue-500/30 bg-blue-500/10 hover:border-blue-500/50',
+    icon: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
+    ghost: 'text-blue-600/10 dark:text-blue-400/10',
+    solid: 'border-blue-500 bg-blue-500/20 shadow-blue-500/20',
+    panel: 'border-blue-500/40 bg-blue-500/10 shadow-blue-500/10',
+    bar: 'bg-blue-600/70',
+  },
+  {
+    card: 'border-violet-500/30 bg-violet-500/10 hover:border-violet-500/50',
+    icon: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+    ghost: 'text-violet-600/10 dark:text-violet-400/10',
+    solid: 'border-violet-500 bg-violet-500/20 shadow-violet-500/20',
+    panel: 'border-violet-500/40 bg-violet-500/10 shadow-violet-500/10',
+    bar: 'bg-violet-600/70',
+  },
+  {
+    card: 'border-rose-500/30 bg-rose-500/10 hover:border-rose-500/50',
+    icon: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+    ghost: 'text-rose-600/10 dark:text-rose-400/10',
+    solid: 'border-rose-500 bg-rose-500/20 shadow-rose-500/20',
+    panel: 'border-rose-500/40 bg-rose-500/10 shadow-rose-500/10',
+    bar: 'bg-rose-600/70',
+  },
+  {
+    card: 'border-cyan-500/30 bg-cyan-500/10 hover:border-cyan-500/50',
+    icon: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400',
+    ghost: 'text-cyan-600/10 dark:text-cyan-400/10',
+    solid: 'border-cyan-500 bg-cyan-500/20 shadow-cyan-500/20',
+    panel: 'border-cyan-500/40 bg-cyan-500/10 shadow-cyan-500/10',
+    bar: 'bg-cyan-600/70',
+  },
+] as const;
 
 export const INDUSTRIES: ReadonlyArray<{ label: string; icon: LucideIcon; image: string; alt: string }> = [
   { label: 'Pharmacy', icon: Cross, image: '/images/shop-types/cat-pharmacy.webp', alt: 'Pharmacist at the counter of a pharmacy' },

@@ -6,13 +6,22 @@ import { ChevronDown } from 'lucide-react';
 
 import { cn } from '@/components/ui/utils';
 
-const Accordion = AccordionPrimitive.Root;
+// Styled once here so every accordion in the app looks the same: items are cards, the trigger
+// stays on the card colour and only tints towards primary on hover and while open. A caller
+// that needs a different look overrides per class - cn() runs tailwind-merge, so its classes win.
+const Accordion = React.forwardRef<
+  React.ElementRef<typeof AccordionPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>
+>(({ className, ...props }, ref) => <AccordionPrimitive.Root ref={ref} className={cn('space-y-3', className)} {...props} />);
+Accordion.displayName = 'Accordion';
 
 const AccordionItem = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
->(({ className, ...props }, ref) => <AccordionPrimitive.Item ref={ref} className={cn('border-b', className)} {...props} />);
-AccordionItem.displayName = 'AccordionItem ';
+>(({ className, ...props }, ref) => (
+  <AccordionPrimitive.Item ref={ref} className={cn('overflow-hidden rounded-xl border border-border bg-card shadow-sm', className)} {...props} />
+));
+AccordionItem.displayName = 'AccordionItem';
 
 const AccordionTrigger = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Trigger>,
@@ -22,7 +31,7 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        ' bg-grey px-4 rounded-sm flex flex-1 items-center justify-between py-4 font-medium transition-all hover:bg-black hover:text-white [&[data-state=open]]:bg-blue [&[data-state=open]]:text-white [&[data-state=open]>svg]:rotate-180',
+        'flex flex-1 items-center justify-between gap-4 px-5 py-4 text-left text-base font-medium text-foreground transition-all hover:bg-muted/50 hover:text-primary [&[data-state=open]]:text-primary [&[data-state=open]>svg]:rotate-180',
         className
       )}
       {...props}
@@ -40,10 +49,10 @@ const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <AccordionPrimitive.Content
     ref={ref}
-    className="bg-grey  overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+    className="overflow-hidden transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
     {...props}
   >
-    <div className={cn('p-4 block', className)}>{children}</div>
+    <div className={cn('px-5 pb-5 pt-0 text-sm leading-relaxed text-muted-foreground', className)}>{children}</div>
   </AccordionPrimitive.Content>
 ));
 

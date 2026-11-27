@@ -1,4 +1,4 @@
-import { CardDescription } from '@/components/ui/card';
+import { CardDescription, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 // Shared header for every landing section except the hero. `center` is the full treatment
@@ -20,8 +20,8 @@ export default function SectionHeader({ eyebrow, title, lead, align = 'center', 
     return (
       <div className={cn(centered && 'text-center', className)}>
         {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">{eyebrow}</p>}
-        <h2 className={cn('text-xl font-semibold tracking-tight text-foreground', eyebrow && 'mt-2')}>{title}</h2>
-        {lead && <p className="mt-2 text-sm text-muted-foreground">{lead}</p>}
+        <CardTitle className={cn('text-xl font-semibold tracking-tight text-foreground', eyebrow && 'mt-2')}>{title}</CardTitle>
+        {lead && <CardDescription className="mt-2 text-sm text-muted-foreground">{lead}</CardDescription>}
       </div>
     );
   }
@@ -33,8 +33,8 @@ export default function SectionHeader({ eyebrow, title, lead, align = 'center', 
           {eyebrow}
         </CardDescription>
       )}
-      <h2 className={cn('text-3xl font-bold tracking-tight text-foreground sm:text-4xl', eyebrow && 'mt-4')}>{title}</h2>
-      {lead && <CardDescription className={cn('mt-4 text-sm leading-relaxed text-muted-foreground', centered && '')}>{lead}</CardDescription>}
+      <CardTitle className={cn('text-3xl font-bold tracking-tight text-foreground sm:text-5xl', eyebrow && 'mt-4')}>{title}</CardTitle>
+      {lead && <CardDescription className={cn('mt-4 text-lg leading-relaxed text-muted-foreground', centered && '')}>{lead}</CardDescription>}
       {centered && <span aria-hidden className="mx-auto mt-6 block h-1 w-14 rounded-full bg-secondary/60" />}
     </div>
   );
