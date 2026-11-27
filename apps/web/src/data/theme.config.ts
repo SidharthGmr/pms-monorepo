@@ -22,7 +22,7 @@ export const BRAND = {
   phone: '+91 7070702021',
   email: 'websidharth@gmail.com',
   address: 'Mega Store, Centre France',
-  supportNote: 'Support available 24/7',
+  supportNote: 'Support: 10 am to 5 pm, Monday to Friday',
 } as const;
 
 export const NAV_LINKS = [
@@ -264,7 +264,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Pricing', href: '/pricing' },
       { label: 'FAQ', href: '/#faq' },
       { label: 'GST calculator', href: '/tools/gst-calculator' },
-      { label: 'Browse products', href: '/products' },
+      { label: 'Invoice generator', href: '/tools/invoice-generator' },
     ],
   },
   {
