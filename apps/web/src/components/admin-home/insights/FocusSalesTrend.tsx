@@ -5,13 +5,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useGetAllOrders } from '@/hooks/service-hooks/useOrderService';
 import { cn } from '@/lib/utils';
 import { format, isSameDay, startOfDay, subDays } from 'date-fns';
-import { CalendarDays, LineChart, List } from 'lucide-react';
+import { BarChart3, CalendarDays, List } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { formatCount, formatMoney } from './format';
 import { OrderDto, OrderStatusEnum } from '@pms/types';
 // The Focus cut of the week's sales, in two readings of the same days. The list states every
-// amount exactly and survives a phone; the curve shows which way the week is going. The choice
-// is remembered per browser.
+// amount exactly and survives a phone; the bar chart compares the seven daily totals at a
+// glance. The choice is remembered per browser.
 //
 // The orders API has no date filter, so the newest orders are fetched and bucketed by day here.
 // FETCH_LIMIT is comfortably above a week of orders for the stores this serves; if a store ever
@@ -19,13 +19,12 @@ import { OrderDto, OrderStatusEnum } from '@pms/types';
 const FETCH_LIMIT = 200;
 const EXCLUDED: string[] = [OrderStatusEnum.Cancelled, OrderStatusEnum.Returned];
 const STORAGE_KEY = 'dashboard.sales-trend.view';
-const PAD_TOP = 16;
 
 type SalesView = 'list' | 'chart';
 
 const VIEWS: { value: SalesView; label: string; icon: typeof List }[] = [
   { value: 'list', label: 'Day by day', icon: List },
-  { value: 'chart', label: 'Trend line', icon: LineChart },
+  { value: 'chart', label: 'Bar chart', icon: BarChart3 },
 ];
 
 interface DayBucket {
@@ -153,7 +152,7 @@ export default function FocusSalesTrend({ days = 7 }: { days?: number }) {
       ) : view === 'list' ? (
         <DayRows buckets={buckets} max={totals.max} best={totals.best} />
       ) : (
-        <DayCurve buckets={buckets} max={totals.max} best={totals.best} days={days} total={totals.sales} />
+        <DayBars buckets={buckets} max={totals.max} best={totals.best} days={days} total={totals.sales} />
       )}
 
       {truncated && <p className="text-[11px] text-muted-foreground">Only the latest {FETCH_LIMIT} orders were counted, so earlier days may be under-reported.</p>}
@@ -198,77 +197,80 @@ function DayRows({ buckets, max, best }: { buckets: DayBucket[]; max: number; be
   );
 }
 
-/** The same days as a curve, with the figures under the pointer rather than over every column. */
-function DayCurve({ buckets, max, best, days, total }: { buckets: DayBucket[]; max: number; best: DayBucket | null; days: number; total: number }) {
+/**
+ * The same days as columns: seven discrete daily totals read as bars rather than a curve, today
+ * in full colour, the best day labelled directly, and the exact figures under the pointer. The
+ * bars are plain HTML so the hit area, the bar and the tooltip share one element.
+ */
+function DayBars({ buckets, max, best, days, total }: { buckets: DayBucket[]; max: number; best: DayBucket | null; days: number; total: number }) {
   const [active, setActive] = useState<number | null>(null);
-
-  const points = useMemo(
-    () =>
-      buckets.map((b, i) => ({
-        x: ((i + 0.5) / buckets.length) * 100,
-        y: PAD_TOP + (1 - b.sales / max) * (100 - PAD_TOP),
-      })),
-    [buckets, max]
-  );
 
   return (
     <div>
       <div className="relative h-44" role="img" aria-label={`Daily sales for the last ${days} days, ${formatMoney(total)} in total`}>
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden focusable="false">
-          <defs>
-            <linearGradient id="focus-sales-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {[PAD_TOP, PAD_TOP + (100 - PAD_TOP) / 2, 100].map((y) => (
-            <line key={y} x1="0" y1={y} x2="100" y2={y} stroke="hsl(var(--border))" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" opacity={y === 100 ? 1 : 0.7} />
+        {/* The plot keeps headroom above the tallest bar so the direct label and tooltip have room. */}
+        <div className="absolute inset-x-0 bottom-0 top-6">
+          {[0.25, 0.5, 0.75].map((ratio) => (
+            <div key={ratio} aria-hidden className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border/70" style={{ top: `${ratio * 100}%` }} />
           ))}
-          <path d={`${curve(points)} L ${points[points.length - 1].x} 100 L ${points[0].x} 100 Z`} fill="url(#focus-sales-fill)" />
-          <path d={curve(points)} fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-        </svg>
+          <span aria-hidden className="pointer-events-none absolute right-0 top-0 -translate-y-full pb-0.5 text-[10px] tabular-nums text-muted-foreground">
+            {formatMoney(max, true)}
+          </span>
+          <span aria-hidden className="pointer-events-none absolute right-0 top-1/2 -translate-y-full pb-0.5 text-[10px] tabular-nums text-muted-foreground/80">
+            {formatMoney(max / 2, true)}
+          </span>
 
-        {/* The dots and hit areas live in HTML: the SVG is stretched non-uniformly, which would
-            squash circles into ovals. */}
-        <div className="absolute inset-0 flex" onMouseLeave={() => setActive(null)}>
-          {buckets.map((b, i) => {
-            const isToday = isSameDay(b.date, new Date());
-            const isActive = active === i;
-            return (
-              <button
-                key={b.date.toISOString()}
-                type="button"
-                onMouseEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onBlur={() => setActive(null)}
-                aria-label={`${format(b.date, 'EEE d MMM')}: ${formatMoney(b.sales)} from ${b.orders} ${b.orders === 1 ? 'order' : 'orders'}`}
-                className={cn('relative min-w-0 flex-1 rounded-lg outline-none transition-colors hover:bg-primary/5 focus-visible:bg-primary/10', isActive && 'bg-primary/5')}
-              >
-                <span
-                  className={cn(
-                    'absolute left-1/2 block -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-background transition-all',
-                    isToday || isActive ? 'h-3 w-3 bg-primary shadow-sm' : 'h-2 w-2 bg-primary/55'
-                  )}
-                  style={{ bottom: `${100 - points[i].y}%` }}
-                />
-                {isActive && (
+          <div className="absolute inset-0 flex items-end border-b border-border" onMouseLeave={() => setActive(null)}>
+            {buckets.map((b, i) => {
+              const isToday = isSameDay(b.date, new Date());
+              const isActive = active === i;
+              const isBest = !!best && best.sales > 0 && isSameDay(best.date, b.date);
+              const height = b.sales > 0 ? Math.max((b.sales / max) * 100, 1.5) : 0;
+              return (
+                <button
+                  key={b.date.toISOString()}
+                  type="button"
+                  onMouseEnter={() => setActive(i)}
+                  onFocus={() => setActive(i)}
+                  onBlur={() => setActive(null)}
+                  aria-label={`${format(b.date, 'EEE d MMM')}: ${formatMoney(b.sales)} from ${b.orders} ${b.orders === 1 ? 'order' : 'orders'}`}
+                  className="group relative flex h-full min-w-0 flex-1 items-end justify-center outline-none"
+                >
                   <span
                     className={cn(
-                      'pointer-events-none absolute z-10 mb-3 w-max rounded-lg border border-border bg-popover px-2.5 py-1.5 text-left shadow-md',
-                      i === 0 ? 'left-0' : i === buckets.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'
+                      'block w-3/5 max-w-10 rounded-t-[3px] transition-[height,background-color,opacity] duration-300',
+                      isToday ? 'bg-primary' : 'bg-primary/45 group-hover:bg-primary/70 group-focus-visible:bg-primary/70',
+                      active !== null && !isActive && 'opacity-40',
+                      b.sales === 0 && 'h-0.5 rounded-none bg-muted-foreground/30'
                     )}
-                    style={{ bottom: `${100 - points[i].y}%` }}
-                  >
-                    <span className="block text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{format(b.date, 'EEE d MMM')}</span>
-                    <span className="block text-sm font-bold tabular-nums leading-tight">{formatMoney(b.sales)}</span>
-                    <span className="block text-[11px] text-muted-foreground">
-                      {formatCount(b.orders)} {b.orders === 1 ? 'order' : 'orders'}
+                    style={b.sales > 0 ? { height: `${height}%` } : undefined}
+                  />
+
+                  {isBest && !isActive && (
+                    <span className="pointer-events-none absolute left-1/2 mb-1 w-max -translate-x-1/2 text-[10px] font-semibold tabular-nums text-foreground" style={{ bottom: `${height}%` }}>
+                      {formatMoney(b.sales, true)}
                     </span>
-                  </span>
-                )}
-              </button>
-            );
-          })}
+                  )}
+
+                  {isActive && (
+                    <span
+                      className={cn(
+                        'pointer-events-none absolute z-10 mb-2 w-max rounded-lg border border-border bg-popover px-2.5 py-1.5 text-left shadow-md',
+                        i === 0 ? 'left-0' : i === buckets.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'
+                      )}
+                      style={{ bottom: `${height}%` }}
+                    >
+                      <span className="block text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{format(b.date, 'EEE d MMM')}</span>
+                      <span className="block text-sm font-bold tabular-nums leading-tight">{formatMoney(b.sales)}</span>
+                      <span className="block text-[11px] text-muted-foreground">
+                        {formatCount(b.orders)} {b.orders === 1 ? 'order' : 'orders'}
+                      </span>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -293,28 +295,4 @@ function DayCurve({ buckets, max, best, days, total }: { buckets: DayBucket[]; m
       )}
     </div>
   );
-}
-
-/**
- * A Catmull-Rom curve through the points, with the control points clamped to each segment's own
- * range so a quiet day between two busy ones cannot bow the line below zero.
- */
-function curve(points: { x: number; y: number }[]) {
-  if (points.length === 0) return '';
-  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
-
-  const clamp = (value: number, a: number, b: number) => Math.min(Math.max(value, Math.min(a, b)), Math.max(a, b));
-  let d = `M ${points[0].x} ${points[0].y}`;
-
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const p0 = points[i - 1] ?? points[i];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[i + 2] ?? p2;
-    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: clamp(p1.y + (p2.y - p0.y) / 6, p1.y, p2.y) };
-    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: clamp(p2.y - (p3.y - p1.y) / 6, p1.y, p2.y) };
-    d += ` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${p2.x} ${p2.y}`;
-  }
-
-  return d;
 }

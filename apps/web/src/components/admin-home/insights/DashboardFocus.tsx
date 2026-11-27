@@ -183,7 +183,7 @@ export default function DashboardFocus({ toolbar }: DashboardFocusProps) {
             </Link>
           </Button>
           <Button asChild size="sm" className="h-9">
-            <Link href="/admin/cart">
+            <Link href="/admin/orders/new-sale/">
               <Plus className="h-4 w-4" />
               New sale
             </Link>

@@ -1,3 +1,4 @@
+import { PlanType } from '../enum/plan-type.enum';
 import { Status } from '../enum/status.enum';
 
 export interface CreateStoreModel {
@@ -11,6 +12,8 @@ export interface CreateStoreModel {
   stateCode?: string | null;
   storeLogo?: string;
   isActive?: boolean;
+  plan?: PlanType;
+  planExpiresAt?: Date | string | null;
   status?: Status;
 }
 
@@ -36,5 +39,7 @@ export interface UpdateStoreModel {
   gstin?: string | null;
   stateCode?: string | null;
   isActive?: boolean;
+  plan?: PlanType;
+  planExpiresAt?: Date | string | null;
   status?: Status;
 }

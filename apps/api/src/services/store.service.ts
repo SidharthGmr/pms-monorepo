@@ -7,7 +7,8 @@ import { TYPES } from "../config/ioc.types";
 import { IStoreService } from "./interfaces/Istore.service";
 import type IUnitOfWork from "../repository/interfaces/iunitofwork.repository";
 import CustomError from "../exceptions/custom-error";
-import { ListResponseDto, StoreDto, StoreFilterParams, CreateStoreModel, UpdateMyStoreModel, UpdateStoreModel } from '@pms/types';
+import { invalidatePlanCache } from "../utils/plan-cache.util";
+import { ListResponseDto, PlanTypeEnum, StoreDto, StoreFilterParams, CreateStoreModel, UpdateMyStoreModel, UpdateStoreModel } from '@pms/types';
 
 // A GSTIN's first two digits ARE the GST state code, so a typed code wins but an absent one
 // is read straight off the registration - one less field to get wrong.
@@ -46,6 +47,8 @@ export class StoreService implements IStoreService {
           ...gstFields(data),
           storeLogo: data.storeLogo || null,
           isActive: data.isActive ?? true,
+          plan: data.plan ?? PlanTypeEnum.FREE,
+          planExpiresAt: data.planExpiresAt ? new Date(data.planExpiresAt) : null,
           status: data.status || "Published",
         },
       });
@@ -117,6 +120,8 @@ export class StoreService implements IStoreService {
       }
       if (data.storeLogo !== undefined) updateData.storeLogo = data.storeLogo || null;
       if (data.isActive !== undefined) updateData.isActive = data.isActive;
+      if (data.plan !== undefined) updateData.plan = data.plan;
+      if (data.planExpiresAt !== undefined) updateData.planExpiresAt = data.planExpiresAt ? new Date(data.planExpiresAt) : null;
       if (data.status !== undefined) updateData.status = data.status;
 
       const storeData = await transactionClient.store.update({
@@ -124,6 +129,10 @@ export class StoreService implements IStoreService {
         data: updateData,
       });
 
+      return storeData;
+    }).then((storeData) => {
+      // A plan change must take effect right away on this instance, not after the gate's TTL.
+      invalidatePlanCache(storeData.code);
       return storeData;
     });
   }

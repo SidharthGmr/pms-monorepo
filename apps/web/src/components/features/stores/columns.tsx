@@ -55,6 +55,35 @@ export const useStoreColumns = (editRecord: (id: number) => void, deleteRecord: 
         meta: { sortingKey: 'email' },
       },
       {
+        id: 'plan',
+        accessorKey: 'plan',
+        enableSorting: false,
+        enableHiding: false,
+        header: ({ column }) => <DataTableColumnHeader column={column} className="text-xs font-semibold uppercase" title="Plan" />,
+        cell: ({ row }) => <Badge variant={row.original.plan === 'FREE' ? 'secondary' : 'default'}>{row.original.plan}</Badge>,
+        meta: { sortingKey: 'plan' },
+      },
+      {
+        id: 'planExpiresAt',
+        accessorKey: 'planExpiresAt',
+        enableSorting: false,
+        enableHiding: false,
+        header: ({ column }) => <DataTableColumnHeader column={column} className="text-xs font-semibold uppercase" title="Plan Expires" />,
+        cell: ({ row }) => {
+          const expiresAt = row.original.planExpiresAt;
+          if (!expiresAt) return <span className="text-sm text-muted-foreground">Never</span>;
+          const unitOfService = container.get<IUnitOfService>(TYPES.IUnitOfService);
+          const expired = new Date(expiresAt).getTime() <= Date.now();
+          return (
+            <Badge variant={expired ? 'destructive' : 'outline'}>
+              {unitOfService.DateTimeService.convertToLocalDate(expiresAt, true)}
+              {expired ? ' · Expired' : ''}
+            </Badge>
+          );
+        },
+        meta: { sortingKey: 'planExpiresAt' },
+      },
+      {
         id: 'isActive',
         accessorKey: 'isActive',
         enableSorting: false,

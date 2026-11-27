@@ -5,7 +5,7 @@ import { container } from "../config/ioc.config";
 import { TYPES } from "../config/ioc.types";
 import { AccountController } from "../controllers/auth.controller";
 import asyncHandler from "../middleware/asyncHandler.middleware";
-import { authenticateToken } from "../middleware/authentication.middleware";
+import { authenticateToken, authenticateTokenNoPlanCheck } from "../middleware/authentication.middleware";
 import { validate } from "../middleware/validate";
 import { createUserByAdminSchema, forgotPasswordSchema, loginSchema, refreshTokenSchema, resetPasswordSchema, signupSchema, verifyOtpSchema, verifyOtpByIdSchema, sendOtpSchema, verifyEmailTokenSchema } from "../schemas/userSchema";
 import { authLimiter, refreshLimiter } from "../middleware/rateLimiter.middleware";
@@ -197,7 +197,7 @@ accountRouter.post('/create-user', authenticateToken, authorization([Roles.SUPER
  *       500:
  *         description: Server error
  */
-accountRouter.post("/logout", authenticateToken, asyncHandler(accountController.logout));
+accountRouter.post("/logout", authenticateTokenNoPlanCheck, asyncHandler(accountController.logout));
 
 /**
  * @swagger
@@ -222,7 +222,7 @@ accountRouter.post("/logout", authenticateToken, asyncHandler(accountController.
  *       500:
  *         description: Server error
  */
-accountRouter.post("/logout-all", authenticateToken, asyncHandler(accountController.logoutAll));
+accountRouter.post("/logout-all", authenticateTokenNoPlanCheck, asyncHandler(accountController.logoutAll));
 
 /**
  * @swagger
@@ -230,7 +230,7 @@ accountRouter.post("/logout-all", authenticateToken, asyncHandler(accountControl
  *   post:
  *     summary: Exchange a refresh token for a new access/refresh pair
  *     description: >
- *       Public endpoint — it is called precisely when the access token has expired,
+ *       Public endpoint â€” it is called precisely when the access token has expired,
  *       so it must not require an Authorization header. The refresh token is
  *       single-use: presenting an already-rotated one revokes the whole session.
  *     tags: [Account]
@@ -289,7 +289,7 @@ accountRouter.post("/refreshToken", refreshLimiter, validate(refreshTokenSchema)
  *       401:
  *         description: Unauthorized
  */
-accountRouter.get("/sessions", authenticateToken, asyncHandler(accountController.listSessions));
+accountRouter.get("/sessions", authenticateTokenNoPlanCheck, asyncHandler(accountController.listSessions));
 
 /**
  * @swagger
@@ -320,7 +320,7 @@ accountRouter.get("/sessions", authenticateToken, asyncHandler(accountController
  *       404:
  *         description: Session not found
  */
-accountRouter.delete("/sessions/:sessionId", authenticateToken, asyncHandler(accountController.revokeSession));
+accountRouter.delete("/sessions/:sessionId", authenticateTokenNoPlanCheck, asyncHandler(accountController.revokeSession));
 
 
 /**

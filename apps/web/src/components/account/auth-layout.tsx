@@ -3,9 +3,9 @@
 import config from '@/config';
 import { cn } from '@/lib/utils';
 import { ArrowUpRight, BarChart3, Boxes, Store } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ReactNode } from 'react';
-import Logo from '../common/Logo';
 import GradientPanel from '../common/gradient-panel';
 
 interface AuthLayoutProps {
@@ -31,7 +31,8 @@ export default function AuthLayout({ children, className, contentClassName }: Au
             href="/"
             className="inline-flex items-center rounded-xl border bg-card/80 px-3 py-2 shadow-sm backdrop-blur transition-colors hover:bg-card"
           >
-            <Logo className="h-auto w-[118px]" />
+            <Image src={`${config.cdnUrl}/images/logo.avif`} alt={config.appName} width={32} height={0} priority className="h-8 w-8 sm:hidden" />
+            <Image src={`${config.cdnUrl}/images/logo-full.avif`} alt={config.appName} width={118} height={0} priority className="hidden h-auto w-[118px] sm:block" />
           </Link>
           <Link
             href="/"

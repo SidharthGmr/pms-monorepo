@@ -143,6 +143,7 @@ export default function errorHandler(err: any, req: Request, res: Response, _nex
     success: false,
     message: response.message,
     ...(response.additionalInfo ? { errors: [response.additionalInfo] } : {}),
+    ...(customError.errorCode ? { errorCode: customError.errorCode } : {}),
   };
 
   res.status(customError.status).json(jsonResponse);

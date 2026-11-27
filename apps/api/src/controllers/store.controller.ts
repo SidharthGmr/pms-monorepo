@@ -74,7 +74,13 @@ export class StoreController {
     const store = await this.unitOfService.Store.getByCode(storeCode);
     if (!store) return res.status(404).json({ success: false, message: "Store not found" });
 
-    return res.status(200).json({ success: true, message: "Store fetched successfully", data: store });
+    // Plan state is computed here, server-side, so client clock skew never decides whether
+    // the expiry popup shows. null daysRemaining means the plan never expires.
+    const expiresAt = store.planExpiresAt ? new Date(store.planExpiresAt) : null;
+    const planExpired = expiresAt !== null && expiresAt.getTime() <= Date.now();
+    const planDaysRemaining = expiresAt === null ? null : Math.max(0, Math.ceil((expiresAt.getTime() - Date.now()) / 86_400_000));
+
+    return res.status(200).json({ success: true, message: "Store fetched successfully", data: { ...store, planExpired, planDaysRemaining } });
   };
 
   // Admin self-service: updates only the contact/branding slice of the caller's own store.

@@ -4,7 +4,8 @@ export const swaggerOptions = {
     info: {
       title: 'PMS API',
       version: '1.0.0',
-      description: 'Product & Inventory Management System - REST API',
+      description:
+        'Product & Inventory Management System - REST API. Every authenticated route (except logout, session management and GET /stores/my-store) returns 402 with errorCode PLAN_EXPIRED when the account store plan has expired.',
     },
     // Relative so Swagger UI targets whatever origin served the page; an absolute
     // URL would bake localhost into the deployed spec.

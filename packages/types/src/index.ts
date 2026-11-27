@@ -88,6 +88,7 @@ export * from "./dto/public-document.dto";
 // enums
 export * from "./enum/role.enum";
 export * from "./enum/status.enum";
+export * from "./enum/plan-type.enum";
 export * from "./enum/status-values.enum";
 export * from "./enum/purchased-status.enum";
 export * from "./enum/cart-status.enum";

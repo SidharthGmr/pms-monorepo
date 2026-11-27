@@ -87,6 +87,12 @@ export default class HttpService implements IHttpService {
 
         if (response.status >= 200 && response.status < 300) normalizeMediaFields(response.data);
 
+        // 402 is the API's plan-expiry signal (401 would trigger the refresh/logout below and
+        // 403 belongs to role errors). Broadcast it so the global PlanExpiredDialog opens.
+        if (response.status === 402 && (response.data as { errorCode?: string })?.errorCode === 'PLAN_EXPIRED' && typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('pms:plan-expired'));
+        }
+
         if (response.status !== 401 || originalRequest._retry || typeof window === 'undefined') {
           // 403 is left for the caller to show. A blanket redirect to /access-denied would
           // fire for "no store assigned" too, and middleware.ts turns a direct visit to that

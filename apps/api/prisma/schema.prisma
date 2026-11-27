@@ -162,16 +162,14 @@ model store {
   address          String?
   phone            String?
   email            String
-  /// Brand name shown on invoices and emails in place of the app name.
   siteName         String?
-  /// URL of the store's uploaded logo; null means the bundled default.
   storeLogo        String?
-  /// GST registration number and the two-digit state code it was issued under. The state code
-  /// is what decides CGST+SGST versus IGST once a place of supply is known.
   gstin            String?
   stateCode        String?
   isActive         Boolean           @default(true)
   returnWindowDays Int               @default(3)
+  plan             PlanType          @default(FREE)
+  planExpiresAt    DateTime?
   createdAt        DateTime          @default(now())
   updatedAt        DateTime?         @updatedAt
   status           Status            @default(Published)
@@ -916,6 +914,12 @@ enum Role {
   ADMIN
   USER
   STAFF
+}
+
+enum PlanType {
+  FREE
+  PLUS
+  PRO
 }
 
 enum Gender {

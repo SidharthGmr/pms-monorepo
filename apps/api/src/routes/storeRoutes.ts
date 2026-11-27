@@ -5,7 +5,7 @@ import asyncHandler from "../middleware/asyncHandler.middleware";
 import { StoreController } from "../controllers/store.controller";
 import { container } from "../config/ioc.config";
 import { TYPES } from "../config/ioc.types";
-import { authenticateToken } from "../middleware/authentication.middleware";
+import { authenticateToken, authenticateTokenNoPlanCheck } from "../middleware/authentication.middleware";
 import authorization from "../middleware/authorization.middleware";
 import { Role } from "@prisma/client";
 
@@ -99,7 +99,7 @@ storeRouter.get("/", authenticateToken, asyncHandler(storeController.getAll));
  *       400: { description: Token carries no storeCode }
  *       404: { description: Store not found }
  */
-storeRouter.get("/my-store", authenticateToken, asyncHandler(storeController.getMyStore));
+storeRouter.get("/my-store", authenticateTokenNoPlanCheck, asyncHandler(storeController.getMyStore));
 
 /**
  * @swagger

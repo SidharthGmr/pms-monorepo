@@ -23,7 +23,9 @@ export const emailBrandDefaults = async (storeCode?: string): Promise<Record<str
   const appName = store?.siteName || env.APP_NAME;
   // An email client fetches with no session and no page context, so the logo must be absolute.
   const storedLogo = store?.storeLogo;
-  const logoUrl = storedLogo ? (/^https?:\/\//i.test(storedLogo) ? storedLogo : `${siteUrl}${storedLogo.startsWith("/") ? "" : "/"}${storedLogo}`) : `${siteUrl}/logo-full-light.png`;
+  // PNG rather than the AVIF the app uses: Outlook cannot render AVIF, and the masthead
+  // shows it on a white chip so the dark wordmark stays legible.
+  const logoUrl = storedLogo ? (/^https?:\/\//i.test(storedLogo) ? storedLogo : `${siteUrl}${storedLogo.startsWith("/") ? "" : "/"}${storedLogo}`) : `${siteUrl}/images/logo-full.png`;
 
   return {
     appName,

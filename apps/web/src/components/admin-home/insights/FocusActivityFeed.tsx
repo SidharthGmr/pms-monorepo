@@ -13,7 +13,7 @@ import { useGetAllOrders } from '@/hooks/service-hooks/useOrderService';
 import { useGetAllPurchases } from '@/hooks/service-hooks/usePurchaseService';
 import { cn } from '@/lib/utils';
 import { isToday, isYesterday } from 'date-fns';
-import { Activity, AlertTriangle, Banknote, ChevronRight, CreditCard, RotateCcw, ShoppingBag, Truck, Wallet } from 'lucide-react';
+import { Activity, AlertTriangle, Banknote, ChevronDown, ChevronRight, ChevronUp, CreditCard, RotateCcw, ShoppingBag, Truck, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { Fragment, useCallback, useMemo, useState } from 'react';
 import { formatMoney } from './format';
@@ -67,6 +67,7 @@ export default function FocusActivityFeed({ limit = 6 }: { limit?: number }) {
   const orders = useGetAllOrders({ page: 1, recordPerPage: limit });
   const purchases = useGetAllPurchases({ page: 1, recordPerPage: limit });
   const [filter, setFilter] = useState<Filter>('all');
+  const [expanded, setExpanded] = useState(false);
 
   // Dates render through DateTimeService, so the feed shows the admin's saved timezone like
   // every other admin screen instead of whatever the browser happens to be set to.
@@ -106,7 +107,19 @@ export default function FocusActivityFeed({ limit = 6 }: { limit?: number }) {
     return [...orderItems, ...purchaseItems].sort((a, b) => b.at.getTime() - a.at.getTime());
   }, [orders.data, purchases.data]);
 
-  const items = useMemo(() => all.filter((item) => filter === 'all' || item.kind === filter).slice(0, limit), [all, filter, limit]);
+  const filtered = useMemo(() => all.filter((item) => filter === 'all' || item.kind === filter), [all, filter]);
+  const items = useMemo(() => (expanded ? filtered : filtered.slice(0, limit)), [filtered, expanded, limit]);
+  const counts = useMemo<Record<Filter, number>>(
+    () => ({ all: all.length, order: all.filter((i) => i.kind === 'order').length, purchase: all.filter((i) => i.kind === 'purchase').length }),
+    [all]
+  );
+
+  // The day header already names the day, so each row only needs the clock time; the full
+  // date-time stays in the tooltip. Derived from the service's fixed 'DD MMM, YYYY h:mm a' shape.
+  const timeOf = useCallback(
+    (d: Date) => dateTime.convertToLocalDate(d, true).split(', ')[1]?.replace(/^\d{4}\s*/, '') || dateTime.convertToLocalDate(d, true),
+    [dateTime]
+  );
 
   // Each day opens with its own takings and spend, so a row is read against its day.
   const dayTotals = useMemo(() => {
@@ -178,20 +191,16 @@ export default function FocusActivityFeed({ limit = 6 }: { limit?: number }) {
                 aria-checked={isActive}
                 onClick={() => setFilter(value)}
                 className={cn(
-                  'inline-flex h-7 items-center rounded px-2.5 text-xs font-medium transition-colors',
+                  'inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-xs font-medium transition-colors',
                   isActive ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
                 )}
               >
                 {label}
+                {counts[value] > 0 && <span className={cn('text-[10px] tabular-nums', isActive ? 'text-muted-foreground' : 'text-muted-foreground/70')}>{counts[value]}</span>}
               </button>
             );
           })}
         </div>
-        {items.length > 0 && (
-          <span className="text-[11px] text-muted-foreground">
-            {items.length} most recent {items.length === 1 ? 'entry' : 'entries'}
-          </span>
-        )}
       </div>
 
       {items.length === 0 ? (
@@ -258,9 +267,15 @@ export default function FocusActivityFeed({ limit = 6 }: { limit?: number }) {
                             </>
                           )
                         )}
-                        {item.payment && (
+                        {item.payment === 'Udhari' && (
+                          <span className="flex shrink-0 items-center gap-1 rounded bg-amber-500/10 px-1 py-px font-medium text-amber-600 dark:text-amber-400" title="On credit, not yet paid">
+                            <Wallet className="h-3 w-3" aria-hidden />
+                            Udhari
+                          </span>
+                        )}
+                        {item.payment && item.payment !== 'Udhari' && (
                           <span className="flex shrink-0 items-center gap-1" title={`Paid ${item.payment.toLowerCase()}`}>
-                            · {item.payment === 'Cash' ? <Banknote className="h-3 w-3" aria-hidden /> : item.payment === 'Udhari' ? <Wallet className="h-3 w-3" aria-hidden /> : <CreditCard className="h-3 w-3" aria-hidden />}
+                            · {item.payment === 'Cash' ? <Banknote className="h-3 w-3" aria-hidden /> : <CreditCard className="h-3 w-3" aria-hidden />}
                             {item.payment}
                           </span>
                         )}
@@ -280,7 +295,7 @@ export default function FocusActivityFeed({ limit = 6 }: { limit?: number }) {
                           {formatMoney(item.amount)}
                         </span>
                         <span className="block text-[11px] tabular-nums text-muted-foreground" title={dateTime.convertToLocalDate(item.at, true)}>
-                          {dateTime.convertToLocalDate(item.at, true)}
+                          {timeOf(item.at)}
                         </span>
                       </span>
                       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
@@ -291,6 +306,13 @@ export default function FocusActivityFeed({ limit = 6 }: { limit?: number }) {
             );
           })}
         </ol>
+      )}
+
+      {filtered.length > limit && (
+        <Button type="button" variant="ghost" size="sm" className="w-full gap-1 text-xs text-muted-foreground hover:text-foreground" onClick={() => setExpanded((v) => !v)}>
+          {expanded ? 'Show less' : `Show ${filtered.length - limit} more`}
+          {expanded ? <ChevronUp className="h-3.5 w-3.5" aria-hidden /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden />}
+        </Button>
       )}
     </div>
   );

@@ -14,7 +14,7 @@ import { IAccountService } from "./interfaces/Iaccount.service";
 import { INotificationService } from "./interfaces/Inotification.service";
 import { getOtpExpiryDate } from "../utils/timeExpiry.util";
 import { toUserDto, userProfileInclude } from "../repository/user-profile.mapper";
-import { Role, StatusEnum, UserDto, ResetPasswordTokenModel, CreateUserModel, Roles } from '@pms/types';
+import { Role, StatusEnum, UserDto, ResetPasswordTokenModel, CreateUserModel, Roles, PlanTypeEnum, FREE_PLAN_TRIAL_DAYS } from '@pms/types';
 @injectable()
 export class AccountService implements IAccountService {
   constructor(
@@ -45,6 +45,8 @@ export class AccountService implements IAccountService {
           // The store's contact address starts as the owner's own email; editable later.
           email: data.email,
           status: StatusEnum.Published,
+          plan: PlanTypeEnum.FREE,
+          planExpiresAt: new Date(Date.now() + FREE_PLAN_TRIAL_DAYS * 24 * 60 * 60 * 1000),
         },
       });
 

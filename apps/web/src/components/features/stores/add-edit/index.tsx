@@ -16,7 +16,7 @@ import { useCreateStore, useGetStoreById, useUpdateStore, useUploadStoreLogo } f
 import { SelectSearch } from '@/components/common/select-search';
 
 import { Checkbox } from '@/components/ui/checkbox';
-import { CreateStoreModel, StatusValues } from '@pms/types';
+import { CreateStoreModel, PlanTypeEnum, StatusValues } from '@pms/types';
 import { FileUpload } from '@/components/common/file-upload';
 
 interface ManageStoreProps {
@@ -53,6 +53,8 @@ export function StoreForm({ id, onClose }: StoreFormProps) {
       siteName: '',
       storeLogo: '',
       isActive: true,
+      plan: PlanTypeEnum.FREE,
+      planExpiresAt: '',
       status: StatusValues.Published,
     },
   });
@@ -68,6 +70,8 @@ export function StoreForm({ id, onClose }: StoreFormProps) {
         siteName: store.siteName ?? '',
         storeLogo: store.storeLogo ?? '',
         isActive: store.isActive,
+        plan: store.plan ?? PlanTypeEnum.FREE,
+        planExpiresAt: store.planExpiresAt ? new Date(store.planExpiresAt).toISOString().slice(0, 10) : '',
         status: store.status,
       });
     }
@@ -183,6 +187,56 @@ export function StoreForm({ id, onClose }: StoreFormProps) {
                     uploadOverride={uploadStoreLogo}
                   />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="plan"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Plan *</FormLabel>
+                <FormControl>
+                  <div className="flex">
+                    <SelectSearch
+                      placeholder="Select Plan*"
+                      buttonClass="w-full"
+                      disableSearch={true}
+                      items={[
+                        { label: 'Free', value: PlanTypeEnum.FREE },
+                        { label: 'Plus', value: PlanTypeEnum.PLUS },
+                        { label: 'Pro', value: PlanTypeEnum.PRO },
+                      ]}
+                      value={field.value}
+                      valueType="string"
+                      containerName="store-plan"
+                      onChange={(value) => field.onChange(value)}
+                    />
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="planExpiresAt"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Plan Valid Until</FormLabel>
+                <FormControl>
+                  <Input
+                    type="date"
+                    value={typeof field.value === 'string' ? field.value : field.value ? new Date(field.value).toISOString().slice(0, 10) : ''}
+                    onChange={(e) => field.onChange(e.target.value)}
+                  />
+                </FormControl>
+                <p className="text-xs text-muted-foreground">Leave empty for a plan that never expires.</p>
                 <FormMessage />
               </FormItem>
             )}

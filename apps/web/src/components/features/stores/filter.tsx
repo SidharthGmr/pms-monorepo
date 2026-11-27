@@ -1,56 +1,37 @@
 'use client';
-import { Cross2Icon } from '@radix-ui/react-icons';
-import { Table } from '@tanstack/react-table';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { useDebounce } from 'use-debounce';
-import { useEffect, useState } from 'react';
+import ListToolbar, { STATUS_FILTER_OPTIONS } from '@/components/common/list-toolbar';
+import { Status } from '@pms/types';
 
-interface StoreListFilterProps<TData> {
-  table: Table<TData>;
-  onTextChange?: (q: string) => void;
-  resetForm?: () => void;
+export interface StoreFilterValue {
+  search: string;
+  /** `null` means "everything except Trash", which is what the API does when status is omitted - same as brands and categories. */
+  status: Status | null;
 }
 
-export default function StoreListFilter<TData>({ table, onTextChange, resetForm }: StoreListFilterProps<TData>) {
-  const [searchedText, setSearchedText] = useState('');
-  const [searchedValue] = useDebounce(searchedText, 600);
+export const DEFAULT_STORE_FILTER: StoreFilterValue = {
+  search: '',
+  status: null,
+};
 
-  const [, setIsFiltered] = useState(false);
+interface StoreFilterProps {
+  value: StoreFilterValue;
+  onChange: (patch: Partial<StoreFilterValue>) => void;
+  onReset: () => void;
+  /** Total matching records, shown beside the status select. */
+  total?: number;
+  loading?: boolean;
+}
 
-  useEffect(() => {
-    if (onTextChange) {
-      onTextChange(searchedValue);
-    }
-    table.setPageIndex(0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchedValue]);
-
-  const resetFilter = () => {
-    setSearchedText('');
-    setIsFiltered(false);
-    table.setPageIndex(0);
-    resetForm?.();
-  };
-
-  useEffect(() => {
-    setIsFiltered(!!searchedText);
-  }, [searchedText]);
+// Store-specific wiring of the shared ListToolbar: search and status only - stores have no card view or server-side sort.
+export default function StoreFilter({ value, onChange, onReset, total, loading }: StoreFilterProps) {
+  const isFiltered = value.search !== DEFAULT_STORE_FILTER.search || value.status !== DEFAULT_STORE_FILTER.status;
 
   return (
-    <div className="flex gap-2 items-center">
-      <Input
-        placeholder="Search by store name or code..."
-        value={searchedText}
-        onChange={(e) => setSearchedText(e.target.value)}
-        className="max-w-xs"
-      />
-      {!!searchedText && (
-        <Button variant="outline" onClick={resetFilter} className="h-8 px-2 lg:px-3 border-destructive text-destructive hover:bg-destructive/10">
-          Reset
-          <Cross2Icon className="ml-2 h-4 w-4" />
-        </Button>
-      )}
-    </div>
+    <ListToolbar<Status | null>
+      search={{ value: value.search, onChange: (search) => onChange({ search }), placeholder: 'Search by store name or code…' }}
+      status={{ value: value.status, onChange: (status) => onChange({ status }), options: STATUS_FILTER_OPTIONS, total, loading }}
+      isFiltered={isFiltered}
+      onReset={onReset}
+    />
   );
 }

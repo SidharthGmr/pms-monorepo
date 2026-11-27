@@ -132,6 +132,8 @@ export class StoreRepository {
       siteName: store.siteName,
       storeLogo: store.storeLogo,
       isActive: store.isActive,
+      plan: store.plan,
+      planExpiresAt: store.planExpiresAt,
       createdAt: store.createdAt,
       updatedAt: store.updatedAt,
       status: store.status,

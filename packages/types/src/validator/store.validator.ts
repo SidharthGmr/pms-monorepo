@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PlanTypeEnum } from "../enum/plan-type.enum";
 import { StatusEnum } from "../enum/status.enum";
 import { emailField, gstinField, gstStateCodeField, phoneField, requiredString } from "./fields";
 
@@ -12,6 +13,9 @@ export const storeFields = z.object({
   stateCode: gstStateCodeField(),
   storeLogo: z.string().trim().max(2048, "Logo URL must be 2048 characters or fewer").optional(),
   isActive: z.boolean().optional(),
+  plan: z.nativeEnum(PlanTypeEnum).optional(),
+  // An empty date input means "never expires", so '' is normalized to null before coercion.
+  planExpiresAt: z.preprocess((v) => (v === '' ? null : v), z.coerce.date({ error: 'Invalid expiry date' }).nullable()).optional(),
   status: z.nativeEnum(StatusEnum).optional(),
 });
 

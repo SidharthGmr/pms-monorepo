@@ -34,16 +34,11 @@ export default function Dashboard() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
+      {role === Roles.USER && <CustomerDashboard />}
       {role === Roles.STAFF && (
         <>
           <GreetingHeader />
           <PublicVariantList />
-        </>
-      )}
-      {/* A customer lands on their own overview - orders, returns, cart, wishlist, profile - with the shop below it. */}
-      {role === Roles.USER && (
-        <>
-          <CustomerDashboard />
         </>
       )}
     </div>

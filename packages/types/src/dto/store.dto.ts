@@ -1,3 +1,4 @@
+import { PlanType } from '../enum/plan-type.enum';
 import { Status } from '../enum/status.enum';
 
 export interface StoreDto {
@@ -14,6 +15,14 @@ export interface StoreDto {
   /** URL of the store's uploaded logo; null means the bundled default. */
   storeLogo?: string | null;
   isActive: boolean;
+  /** Subscription tier of the account this store represents. */
+  plan: PlanType;
+  /** When the plan stops working; null means it never expires. */
+  planExpiresAt?: Date | string | null;
+  /** Server-computed by GET /stores/my-store only, so client clock skew never matters. */
+  planExpired?: boolean;
+  /** Whole days left on the plan (server-computed, my-store only); null means never expires. */
+  planDaysRemaining?: number | null;
   status: Status;
   createdAt: Date | string;
   // `store.updatedAt` is nullable in the schema - a store that has never been edited has none.
@@ -28,6 +37,8 @@ export interface CreateStoreDto {
   siteName?: string;
   storeLogo?: string;
   isActive?: boolean;
+  plan?: PlanType;
+  planExpiresAt?: Date | string | null;
   status?: Status;
 }
 
@@ -39,5 +50,7 @@ export interface UpdateStoreDto {
   siteName?: string;
   storeLogo?: string;
   isActive?: boolean;
+  plan?: PlanType;
+  planExpiresAt?: Date | string | null;
   status?: Status;
 }
