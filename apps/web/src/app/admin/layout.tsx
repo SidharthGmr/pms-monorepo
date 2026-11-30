@@ -11,7 +11,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <SidebarInset>
         <HeaderDashboard />
         <div className="p-2">
-          {/* <PlanCountdownBanner /> */}
+          <PlanCountdownBanner />
           <PlanExpiredDialog />
         </div>
         <div className="flex-1 p-3 sm:p-4 lg:p-6">{children}</div>
