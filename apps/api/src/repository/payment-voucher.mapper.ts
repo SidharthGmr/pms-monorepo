@@ -23,7 +23,7 @@ export const paymentVoucherSelect = {
   ledgerAccountId: true,
   createdAt: true,
   updatedAt: true,
-  storeCode: false,
+  storeCode: true,
   order: { select: { orderNumber: true } },
   ledgerAccount: { select: { name: true } },
   allocations: { select: { id: true, targetType: true, targetId: true, amount: true } },
@@ -59,7 +59,9 @@ export async function toPaymentVoucherDtos(rows: PaymentVoucherRow[]): Promise<P
     orderTargets.length ? prisma.order.findMany({ where: { id: { in: orderTargets } }, select: { id: true, orderNumber: true } }) : [],
     purchaseTargets.length ? prisma.purchase.findMany({ where: { id: { in: purchaseTargets } }, select: { id: true, invoiceNumber: true } }) : [],
     prisma.journalEntry.findMany({
-      where: { sourceType: 'payment', sourceId: { in: rows.map((row) => row.id) } },
+      // storeCode is part of the unique key (storeCode, sourceType, sourceId); without it
+      // this lookup cannot use the index and scans every store's journal.
+      where: { storeCode: { in: [...new Set(rows.map((row) => row.storeCode))] }, sourceType: 'payment', sourceId: { in: rows.map((row) => row.id) } },
       select: { id: true, sourceId: true, voucherNumber: true },
     }),
   ]);

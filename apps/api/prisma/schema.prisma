@@ -33,7 +33,6 @@ model users {
   tokenUpdated             Boolean           @default(false)
   refreshToken             String?
   storeCode                String?
-  carts                    Cart[]
   sessions                 UserSession[]
   orders                   order[]
   productsCreated          product[]         @relation("ProductCreatedBy")
@@ -46,19 +45,11 @@ model users {
   variantsUpdated          ProductVariant[]  @relation("VariantUpdatedBy")
   variantsDeleted          ProductVariant[]  @relation("VariantDeletedBy")
   staff                    staff?
-  recordedAttendances      staffAttendance[] @relation("staff_attendance_recorder")
-  staffAttendances         staffAttendance[] @relation("staff_member")
-  processedSalaries        staffSalary[]     @relation("salary_processor")
-  staffSalaries            staffSalary[]     @relation("salary_staff")
   store                    store?            @relation(fields: [storeCode], references: [code])
   stockHistories           stockHistory[]
   purchases                purchase[]
   UserProfile              UserProfile?
-  Review                   Review[]
-  ReviewReply              ReviewReply[]
-  Wishlist                 Wishlist[]
   PriceHistory             PriceHistory[]
-  VariantRating            VariantRating[]
   notifications            Notification[]
   orderReturns             orderReturn[]
   estimatesAsCustomer      estimate[]        @relation("EstimateCustomer")
@@ -71,10 +62,9 @@ model users {
   expensesCreated          expense[]         @relation("ExpenseCreatedBy")
   expensesApproved         expense[]         @relation("ExpenseApprovedBy")
 
-  @@index([userId])
-  @@index([email])
   @@index([phone])
   @@index([role])
+  @@index([storeCode, role])
 }
 
 model UserProfile {
@@ -116,45 +106,6 @@ model UserSession {
   @@index([revokedAt])
 }
 
-model Cart {
-  id           Int        @id @default(autoincrement())
-  storeId      Int
-  userId       String?
-  sessionToken String?    @unique @db.VarChar(255)
-  status       CartStatus @default(ACTIVE)
-  currency     String     @default("INR") @db.Char(3)
-  expiresAt    DateTime?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-
-  store store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  user  users?     @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  items CartItem[]
-
-  // Also unique: Cart_active_owner_key on (storeId, userId) WHERE status = 'ACTIVE' AND
-  // userId IS NOT NULL - one active cart per user and store, so concurrent "Add to cart"
-  // requests cannot open two. It is a partial index in migration 20260930120000_review_fixes
-  // (Prisma 5 cannot declare one) and CartRepository.getOrCreateActive relies on it.
-  @@index([storeId, status, updatedAt])
-  @@index([userId, status])
-}
-
-model CartItem {
-  id        Int      @id @default(autoincrement())
-  cartId    Int
-  variantId Int
-  quantity  Int
-  unitPrice Decimal? @db.Decimal(12, 2)
-  addedAt   DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-
-  @@unique([cartId, variantId])
-  @@index([variantId])
-}
-
 model store {
   id               Int               @id @default(autoincrement())
   name             String            @unique
@@ -180,21 +131,15 @@ model store {
   payments         payment[]
   Product          product[]
   staffDetails     staff[]
-  staffAttendances staffAttendance[]
-  staffSalary      staffSalary[]
   staff            users[]
   stockHistories   stockHistory[]
   purchases        purchase[]
   productVariants  ProductVariant[]
   suppliers        supplier[]
-  Cart             Cart[]
-  Wishlist         Wishlist[]
-  variantRatings   VariantRating[]
   masterAttributes MasterAttribute[]
   masterEntries    MasterEntry[]
   contactMessages  ContactMessage[]
   subscribers      Subscriber[]
-  cmsPages         CmsPage[]
   notifications    Notification[]
   orderReturns     orderReturn[]
   orderReturnItems orderReturnItem[]
@@ -290,8 +235,6 @@ model product {
   returnItems    orderReturnItem[]
   purchaseItems  purchaseItem[]
   stockHistories stockHistory[]
-  reviews        Review[]
-  wishlists      Wishlist[]
   estimateItems  estimateItem[]
 
   @@unique([storeCode, id])
@@ -328,8 +271,6 @@ model ProductVariant {
   updatedById       String?
   deletedById       String?
   metadata          Json?
-  rating            Float?
-  ratingCount       Int       @default(0)
   product           product   @relation(fields: [storeCode, productId], references: [storeCode, id], onDelete: Restrict)
   store             store     @relation(fields: [storeCode], references: [code], onDelete: Restrict)
   createdBy         users     @relation("VariantCreatedBy", fields: [createdById], references: [userId], onDelete: Restrict)
@@ -339,11 +280,8 @@ model ProductVariant {
   prices         PriceHistory[]
   stockMovements stockHistory[]
 
-  cartItems     CartItem[]
   orderItems    orderItem[]
   purchaseItems purchaseItem[]
-  ratings       VariantRating[]
-  wishlists     Wishlist[]
   returnItems   orderReturnItem[]
   estimateItems estimateItem[]
 
@@ -353,6 +291,8 @@ model ProductVariant {
   @@index([storeCode, productId])
   @@index([storeCode, productId, isActive])
   @@index([storeCode, deletedAt])
+  @@index([storeCode, slug])
+  @@index([storeCode, createdAt])
 }
 
 model PriceHistory {
@@ -387,9 +327,8 @@ model PriceHistory {
   createdBy      users          @relation(fields: [createdById], references: [userId], onDelete: Restrict)
 
   @@unique([storeCode, variantId, effectiveFrom])
-  @@index([storeCode, variantId])
-  @@index([storeCode, variantId, effectiveFrom])
   @@index([storeCode, variantId, isCurrent])
+  @@index([variantId, effectiveFrom(sort: Desc), id])
 }
 
 // Taxes are platform-wide reference data: deliberately not related to store, so every
@@ -440,7 +379,7 @@ model stockHistory {
   createdBy   users           @relation(fields: [createdById], references: [userId], onDelete: Restrict)
 
   @@index([productId])
-  @@index([variantId])
+  @@index([variantId, quantity])
   @@index([storeCode])
   @@index([createdById])
 }
@@ -463,7 +402,7 @@ model purchase {
   user          users          @relation(fields: [userId], references: [userId])
   items         purchaseItem[]
 
-  @@index([storeCode])
+  @@index([storeCode, purchaseDate])
   @@index([userId])
 }
 
@@ -482,42 +421,6 @@ model purchaseItem {
   @@index([purchaseId])
   @@index([productId])
   @@index([variantId])
-}
-
-model Review {
-  id         Int      @id @default(autoincrement())
-  orderId    Int // Can only review purchased items
-  productId  Int
-  userId     String
-  rating     Int // 1-5
-  title      String?
-  comment    String?
-  images     String[] @default([])
-  isVerified Boolean  @default(false) // Verified purchase badge
-  status     Status   @default(Published)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  order       order         @relation(fields: [orderId], references: [id])
-  product     product       @relation(fields: [productId], references: [id])
-  user        users         @relation(fields: [userId], references: [userId])
-  ReviewReply ReviewReply[]
-
-  @@unique([orderId, productId, userId]) // One review per product per order
-  @@index([productId])
-  @@index([rating])
-}
-
-model ReviewReply {
-  id        Int      @id @default(autoincrement())
-  reviewId  Int
-  userId    String // Staff/Admin replying
-  comment   String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
-  user   users  @relation(fields: [userId], references: [userId])
 }
 
 model MasterAttribute {
@@ -563,24 +466,6 @@ model MasterEntry {
   @@index([storeCode])
 }
 
-model Wishlist {
-  id        Int            @id @default(autoincrement())
-  userId    String
-  productId Int
-  variantId Int
-  storeCode String
-  addedAt   DateTime       @default(now())
-  user      users          @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  product   product        @relation(fields: [productId], references: [id], onDelete: Cascade)
-  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  store     store          @relation(fields: [storeCode], references: [code])
-
-  @@unique([userId, productId, variantId])
-  @@index([userId])
-  @@index([productId])
-  @@index([variantId])
-}
-
 model brandName {
   id               Int               @id @default(autoincrement())
   name             String
@@ -599,7 +484,6 @@ model brandName {
   // 20260930120000_review_fixes. Prisma 5 cannot declare partial indexes, so it is not listed
   // here; if `prisma migrate dev` ever generates a DROP INDEX for it, remove that line.
   @@unique([storeCode, id])
-  @@index([id])
   @@index([storeCode])
 }
 
@@ -620,7 +504,6 @@ model supplier {
   expenses     expense[]
 
   @@unique([name, storeCode])
-  @@index([id])
   @@index([storeCode])
 }
 
@@ -641,28 +524,6 @@ model staff {
   @@index([userId])
   @@index([storeCode])
   @@index([isActive])
-}
-
-model staffAttendance {
-  id            Int              @id @default(autoincrement())
-  staffId       Int
-  date          DateTime         @map("date")
-  status        AttendanceStatus @default(PRESENT)
-  checkInTime   DateTime?
-  checkOutTime  DateTime?
-  overtimeHours Float?
-  remarks       String?
-  recordedBy    Int?
-  storeCode     String
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-  recorder      users?           @relation("staff_attendance_recorder", fields: [recordedBy], references: [id])
-  staff         users            @relation("staff_member", fields: [staffId], references: [id], onDelete: Cascade)
-  store         store            @relation(fields: [storeCode], references: [code])
-
-  @@unique([staffId, date])
-  @@index([staffId])
-  @@index([date])
 }
 
 model order {
@@ -691,14 +552,14 @@ model order {
   store           store         @relation(fields: [storeCode], references: [code])
   items           orderItem[]
   payments        payment[]
-  Review          Review[]
   returns         orderReturn[] @relation("OrderReturns")
   exchangeReturns orderReturn[] @relation("ReturnExchangeOrder")
   estimate        estimate?
 
   @@index([customerId])
-  @@index([orderNumber])
   @@index([status])
+  @@index([storeCode, createdAt])
+  @@index([storeCode, orderDate])
 }
 
 model orderItem {
@@ -757,9 +618,9 @@ model payment {
   @@index([orderId])
   @@index([transactionId])
   @@index([paymentDate])
-  @@index([storeCode])
   @@index([storeCode, direction, paymentDate])
   @@index([storeCode, partyType, partyId])
+  @@index([storeCode, ledgerAccountId])
 }
 
 enum EstimateStatus {
@@ -881,34 +742,6 @@ model estimateStatusHistory {
   @@index([estimateId])
 }
 
-model staffSalary {
-  id               Int           @id @default(autoincrement())
-  staffId          Int
-  month            Int
-  year             Int
-  baseSalary       Float
-  attendanceBonus  Float?
-  deductions       Float?
-  advanceDeduction Float?
-  netPayable       Float
-  paidAmount       Float         @default(0)
-  status           PaymentStatus @default(PENDING)
-  paymentDate      DateTime?
-  remarks          String?
-  processedBy      Int?
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
-  storeCode        String
-  processor        users?        @relation("salary_processor", fields: [processedBy], references: [id])
-  staff            users         @relation("salary_staff", fields: [staffId], references: [id])
-  store            store         @relation(fields: [storeCode], references: [code])
-
-  @@unique([staffId, month, year])
-  @@index([staffId])
-  @@index([status])
-  @@index([month, year])
-}
-
 enum Role {
   SUPER_ADMIN
   ADMIN
@@ -926,14 +759,6 @@ enum Gender {
   MALE
   FEMALE
   OTHER
-}
-
-enum AttendanceStatus {
-  PRESENT
-  ABSENT
-  LATE
-  LEAVE
-  HALF_DAY
 }
 
 enum PaymentStatus {
@@ -1013,90 +838,6 @@ enum PurchaseStatus {
   CANCELLED
 }
 
-enum CartStatus {
-  ACTIVE
-  CONVERTED
-  ABANDONED
-  EXPIRED
-}
-
-/// One star rating per user per variant. Rating again updates the same row rather than
-/// stacking a second vote, and the variant's `rating` / `ratingCount` are recomputed
-/// from these rows inside the same transaction so the two can never drift.
-model VariantRating {
-  id        Int      @id @default(autoincrement())
-  userId    String
-  variantId Int
-  storeCode String
-  /// Whole stars, 1-5. Enforced by the API - Postgres has no check constraint here.
-  rating    Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user    users          @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  store   store          @relation(fields: [storeCode], references: [code])
-
-  @@unique([userId, variantId])
-  @@index([variantId])
-  @@index([storeCode])
-}
-
-// Admin-authored storefront pages. The slug is globally unique because the public site
-// resolves /<slug> without a store code. passwordHash never leaves the API.
-model CmsPage {
-  id                 Int        @id @default(autoincrement())
-  storeCode          String
-  name               String     @db.VarChar(200)
-  slug               String     @unique @db.VarChar(200)
-  urlOption          String     @default("default")
-  status             PageStatus @default(Draft)
-  includeHeader      Boolean    @default(true)
-  includeFooter      Boolean    @default(true)
-  thumbnailUrl       String?
-  passwordEnabled    Boolean    @default(false)
-  passwordHash       String?
-  conditionEnabled   Boolean    @default(false)
-  /// 'contact' | 'subscribe' - which public form unlocks the page when conditionEnabled.
-  conditionForm      String?
-  htmlContent        String     @default("")
-  cssContent         String?
-  jsContent          String?
-  metaTitle          String?    @db.VarChar(255)
-  metaDescription    String?
-  metaKeywords       String?
-  canonicalUrl       String?
-  robots             String?
-  ogTitle            String?    @db.VarChar(255)
-  ogDescription      String?
-  ogImageUrl         String?
-  /// Array of JSON-LD objects; @graph structures pass through untouched.
-  schemaMarkup       Json?
-  headerScript       String?
-  afterBodyScript    String?
-  footerScript       String?
-  preloadScript      String?
-  hideFromSearch     Boolean    @default(false)
-  disableRecaptcha   Boolean    @default(false)
-  excludeFromSitemap Boolean    @default(false)
-  sitemapPriority    Float      @default(0.5)
-  createdById        String?
-  updatedById        String?
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime?
-  store              store      @relation(fields: [storeCode], references: [code], onDelete: Restrict)
-
-  @@index([storeCode, status])
-  @@index([status, hideFromSearch, excludeFromSitemap])
-}
-
-enum PageStatus {
-  Draft
-  Published
-  Unpublished
-  Archived
-}
-
 model Notification {
   id          Int              @id @default(autoincrement())
   storeCode   String
@@ -1152,10 +893,12 @@ model orderReturn {
   customer            users             @relation(fields: [customerId], references: [userId])
   items               orderReturnItem[]
 
-  @@index([storeCode])
   @@index([orderId])
   @@index([status])
-  @@index([returnNumber])
+  @@index([customerId])
+  @@index([exchangeOrderId])
+  @@index([storeCode, createdAt])
+  @@index([storeCode, status, resolvedAt])
 }
 
 model orderReturnItem {
@@ -1537,6 +1280,7 @@ model expense {
   @@index([storeCode, status])
   @@index([storeCode, expenseDate])
   @@index([storeCode, expenseAccountId])
+  @@index([storeCode, paidFromAccountId])
   @@index([storeCode, supplierId])
   @@index([storeCode, isTemplate])
   @@index([storeCode, deletedAt])

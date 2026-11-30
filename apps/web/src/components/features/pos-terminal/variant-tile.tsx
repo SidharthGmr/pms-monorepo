@@ -1,4 +1,5 @@
 'use client';
+import { memo } from 'react';
 import { formatPrice } from '@/lib/format-price';
 import { cn } from '@/lib/utils';
 import { ProductVariantListItemDto } from '@pms/types';
@@ -13,7 +14,9 @@ interface VariantTileProps {
 
 // One tap adds one unit; the badge is the running count. Sold-out tiles stay visible but dead,
 // so the cashier can answer "do you have X" without a search somewhere else.
-export default function VariantTile({ variant, inCart, onAdd }: VariantTileProps) {
+// Memoised: every keystroke in the POS search re-renders the till, and without this all 60
+// tiles re-render per key.
+function VariantTile({ variant, inCart, onAdd }: VariantTileProps) {
   const stock = variant.stockQuantity ?? 0;
   const soldOut = stock <= 0;
   const maxed = !soldOut && inCart >= stock;
@@ -70,3 +73,5 @@ export default function VariantTile({ variant, inCart, onAdd }: VariantTileProps
     </button>
   );
 }
+
+export default memo(VariantTile);

@@ -31,7 +31,6 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { InputSelect, type InputSelectItem } from '@/components/common/input-select';
-import { downloadInvoicePdf } from '../invoice-pdf';
 import BillPrintPreview from '../bill-print-preview';
 import { downloadTemplateBill } from '../template-bill';
 import { useGetMyStore } from '@/hooks/service-hooks/useStoreService';
@@ -207,6 +206,7 @@ export default function NewSale() {
       await downloadTemplateBill(buildBillInvoice(), myStore?.storeLogo ?? undefined, `bill-${new Date().toISOString().slice(0, 10)}.pdf`);
     } catch {
       // The drawn jsPDF bill stays as the fallback if template rendering fails.
+      const { downloadInvoicePdf } = await import('../invoice-pdf');
       await downloadInvoicePdf(
         {
           orderNumber: 'PREVIEW',

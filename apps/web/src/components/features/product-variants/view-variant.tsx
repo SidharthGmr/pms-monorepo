@@ -16,7 +16,6 @@ import { AlertTriangle, Boxes, ChevronLeft, History, ImageOff, IndianRupee, Penc
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import ManageVariant from './add-edit';
-import VariantRating from './variant-rating';
 import VariantPriceTable from '../price-histories/variant-price-table';
 import ManagePriceHistory from '../price-histories/add-edit';
 
@@ -104,7 +103,6 @@ export default function ViewVariant({ id }: ViewVariantProps) {
                 <span className="truncate">{variant.product?.name ?? '—'}</span>
                 <code className="font-mono text-xs">{variant.sku}</code>
                 <StatusBadge status={variant.isActive ? 'ACTIVE' : 'INACTIVE'} label={variant.isActive ? 'Active (sellable)' : 'Retired'} />
-                <VariantRating variantId={variant.id} rating={variant.rating} ratingCount={variant.ratingCount} size="sm" />
               </div>
             </div>
 

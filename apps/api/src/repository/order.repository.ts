@@ -190,8 +190,10 @@ export class OrderRepository implements IOrderRepository {
   }
 
   async findByNumber(orderNumber: string): Promise<OrderDto | null> {
+    // Numbers are generated uppercase (INV-00001 / ORD-...), so an exact match against the
+    // normalised input uses the unique index; `mode: 'insensitive'` forced a full scan.
     return decorateWithTax(await prisma.order.findFirst({
-      where: { orderNumber: { equals: orderNumber, mode: 'insensitive' } },
+      where: { orderNumber: orderNumber.trim().toUpperCase() },
       include: {
         customer: { select: { id: true, userId: true, name: true, email: true, phone: true, UserProfile: { select: { gstin: true } } } },
         store: true,

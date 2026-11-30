@@ -3,7 +3,7 @@ import { TYPES } from '@/config/types';
 
 
 import IUnitOfService from '@/services/interfaces/IUnitOfService';
-import { ProductVariantCreateRequest, ProductVariantUpdateRequest, RateProductVariantModel, ProductVariantFilterParams } from '@pms/types';
+import { ProductVariantCreateRequest, ProductVariantUpdateRequest, ProductVariantFilterParams } from '@pms/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 /** Public storefront listing - active variants of published products, no login needed. */
@@ -61,27 +61,6 @@ const useGetProductVariantById = (id: number | string, enabled: boolean = true) 
     });
 };
 
-/** Rates a variant. Re-rating replaces the caller's own score rather than adding a vote. */
-const useRateProductVariant = () => {
-    const unitOfService = container.get<IUnitOfService>(TYPES.IUnitOfService);
-
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: async ({ id, model }: { id: number; model: RateProductVariantModel }) => {
-            return unitOfService.ProductVariantService.rate(id, model);
-        },
-        onSettled: (response) => {
-            if (response && response.status === 200) {
-                queryClient.invalidateQueries({ queryKey: ['ProductVariantService.getById'] });
-                queryClient.invalidateQueries({ queryKey: ['ProductVariantService.getByProductId'] });
-                queryClient.invalidateQueries({ queryKey: ['ProductVariantService.getAll'] });
-                queryClient.invalidateQueries({ queryKey: ['ProductVariantService.getAllPublic'] });
-            }
-        },
-        onError: (error) => error,
-    });
-};
 
 const useCreateProductVariant = () => {
     const unitOfService = container.get<IUnitOfService>(TYPES.IUnitOfService);
@@ -130,5 +109,4 @@ export {
     useGetAllPublicProductVariants,
     useCreateProductVariant,
     useUpdateProductVariant,
-    useRateProductVariant,
 };

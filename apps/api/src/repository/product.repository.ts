@@ -95,9 +95,12 @@ export class ProductRepository implements IProductRepository {
   // Stock is not a column: it is the running sum of every stockHistory row for a variant, the
   // same way the checkout computes availability. Variants are the sellable unit, so the report
   // lists variants rather than products.
-  async findLowStock(storeCode: string, limit = 20): Promise<ListResponseDto<LowStockItemDto>> {
+  async findLowStock(storeCode: string, limit = 20, variantIds?: number[]): Promise<ListResponseDto<LowStockItemDto>> {
+    // variantIds scopes the check to just-sold variants (the per-sale path); without it the
+    // report scans the whole store, which is fine for the occasional report page only.
+    if (variantIds && variantIds.length === 0) return { totalRecord: 0, data: [] };
     const variants = await prisma.productVariant.findMany({
-      where: { storeCode, deletedAt: null, product: { deletedAt: null } },
+      where: { storeCode, deletedAt: null, product: { deletedAt: null }, ...(variantIds ? { id: { in: variantIds } } : {}) },
       select: {
         id: true,
         productId: true,

@@ -254,27 +254,31 @@ export class OrderService implements IOrderService {
     const order = tx ? await run(tx) : await this.unitOfWork.transaction(run);
 
     // Fired only after the transaction has committed, and never awaited: the admin's copy of
-    // the order must not be able to slow a sale down or roll one back.
-    void this.notifyAdmin(order.id);
-    void this.raiseOrderNotifications(order.id, storeCode, [...new Set((data.items ?? []).map((item) => item.variantId))]);
-    void this.sendBillSms(order.id);
+    // the order must not be able to slow a sale down or roll one back. The decorated order is
+    // loaded once here and shared, instead of each task re-reading the full tree.
+    void (async () => {
+      const fullOrder = await this.unitOfWork.Order.findById(order.id).catch(() => null);
+      if (!fullOrder) return;
+      void this.notifyAdmin(fullOrder);
+      void this.raiseOrderNotifications(fullOrder, storeCode, [...new Set((data.items ?? []).map((item) => item.variantId))]);
+      void this.sendBillSms(fullOrder);
+    })();
 
     return order;
   }
 
   // Texts the bill summary to the customer's phone. Fire-and-forget like notifyAdmin: a missing
   // phone, unset Twilio credentials or a provider error must never surface on the sale itself.
-  private async sendBillSms(orderId: number): Promise<void> {
+  private async sendBillSms(order: OrderDto): Promise<void> {
     try {
       if (!isSmsEnabled()) return;
-      const order = await this.unitOfWork.Order.findById(orderId);
       const details = order as unknown as {
         customer?: { phone?: string | null } | null;
         store?: { name?: string | null } | null;
         items?: { quantity?: number }[];
       } | null;
       const phone = details?.customer?.phone;
-      if (!order || !phone) return;
+      if (!phone) return;
 
       const money = (value: number) => `Rs ${Number(value ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const quantity = (details?.items ?? []).reduce((sum, item) => sum + (item.quantity ?? 0), 0);
@@ -290,23 +294,21 @@ export class OrderService implements IOrderService {
 
       await sendSMS(phone, body);
     } catch (error) {
-      logger.error('bill sms failed', { orderId, error: (error as Error)?.message });
+      logger.error('bill sms failed', { orderId: order.id, error: (error as Error)?.message });
     }
   }
 
   // In-app counterpart to notifyAdmin: the new order itself, plus a warning for any variant the
   // sale has just pushed to or below its low-stock threshold.
-  private async raiseOrderNotifications(orderId: number, storeCode: string, variantIds: number[]): Promise<void> {
+  private async raiseOrderNotifications(order: OrderDto, storeCode: string, variantIds: number[]): Promise<void> {
     try {
-      const order = await this.unitOfWork.Order.findById(orderId);
-      if (!order) return;
-
       await this.notificationService.notifyOrderPlaced(order);
       if (variantIds.length === 0) return;
 
-      const sold = new Set(variantIds);
-      const lowStock = await this.unitOfWork.Product.findLowStock(storeCode, 200);
-      for (const variant of (lowStock.data ?? []).filter((item) => sold.has(item.id))) {
+      // Scoped to the variants this sale touched: checking the whole store's stock on every
+      // sale loaded every variant and summed every stockHistory row.
+      const lowStock = await this.unitOfWork.Product.findLowStock(storeCode, variantIds.length, variantIds);
+      for (const variant of lowStock.data ?? []) {
         await this.notificationService.notifyLowStock({
           storeCode,
           variantId: variant.id,
@@ -317,15 +319,12 @@ export class OrderService implements IOrderService {
         });
       }
     } catch (error) {
-      logger.error('order in-app notification failed', { orderId, error: (error as Error)?.message });
+      logger.error('order in-app notification failed', { orderId: order.id, error: (error as Error)?.message });
     }
   }
 
-  private async notifyAdmin(orderId: number): Promise<void> {
+  private async notifyAdmin(order: OrderDto): Promise<void> {
     try {
-      const order = await this.unitOfWork.Order.findById(orderId);
-      if (!order) return;
-
       // Stores rarely have their own inbox on file, so the store's admin user stands in for it.
       let fallbackRecipient: string | undefined;
       if (!(order as { store?: { email?: string | null } }).store?.email) {
@@ -335,7 +334,7 @@ export class OrderService implements IOrderService {
 
       await notifyAdminOfNewOrder(order, fallbackRecipient);
     } catch (error) {
-      logger.error('order notification failed', { orderId, error: (error as Error)?.message });
+      logger.error('order notification failed', { orderId: order.id, error: (error as Error)?.message });
     }
   }
 

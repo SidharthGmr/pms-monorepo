@@ -20,8 +20,8 @@ export default function Footer() {
         <div className="grid gap-10 py-12 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
             <Link href="/" title={BRAND.name} className="inline-block rounded-lg outline-none transition-opacity hover:opacity-80">
-              <Image src="/logo-full.png" alt={BRAND.name} width={960} height={223} className="h-9 w-auto object-contain dark:hidden" />
-              <Image src="/logo-full-light.png" alt={BRAND.name} width={960} height={223} className="hidden h-9 w-auto object-contain dark:block" />
+              <Image src="/logo-full.png" alt={BRAND.name} width={155} height={36} className="h-9 w-auto object-contain dark:hidden" />
+              <Image src="/logo-full-light.png" alt={BRAND.name} width={155} height={36} className="hidden h-9 w-auto object-contain dark:block" />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">{BRAND.tagline}</p>
             <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-secondary/30 bg-secondary/10 px-3 py-1.5 text-xs font-semibold text-secondary">

@@ -1,7 +1,7 @@
-import env from "../../config/env";
-import prisma from "../../config/prisma";
-import { sendEmail } from "../brevo.mailer";
-import { fillPlaceholders, renderTemplate, renderTemplateContent } from "../templateRenderer";
+import env from '../../config/env';
+import prisma from '../../config/prisma';
+import { sendEmail } from '../brevo.mailer';
+import { fillPlaceholders, renderTemplate, renderTemplateContent } from '../templateRenderer';
 
 // Every templated email carries the brand: logo, name, site link and year, in both
 // placeholder casings the templates use. Shared with the admin editor's preview so
@@ -9,29 +9,40 @@ import { fillPlaceholders, renderTemplate, renderTemplateContent } from "../temp
 // a caller that knows its store passes the storeCode, anything global falls back to the
 // first active store. A lookup miss must never block a send, so it falls back silently.
 export const emailBrandDefaults = async (storeCode?: string): Promise<Record<string, string>> => {
-  const siteUrl = (env.APP_PUBLIC_URL || "").replace(/\/$/, "");
+  const siteUrl = (env.APP_PUBLIC_URL || '').replace(/\/$/, '');
   const year = String(new Date().getFullYear());
 
   const store = await prisma.store
     .findFirst({
-      where: storeCode ? { code: storeCode } : { isActive: true, NOT: { status: "Trash" } },
-      orderBy: { id: "asc" },
+      where: storeCode ? { code: storeCode } : { isActive: true, NOT: { status: 'Trash' } },
+      orderBy: { id: 'asc' },
       select: { siteName: true, storeLogo: true },
     })
     .catch(() => null);
 
   const appName = store?.siteName || env.APP_NAME;
-  // An email client fetches with no session and no page context, so the logo must be absolute.
+  // An email client fetches with no session and no page context, so every image URL must be
+  // absolute. CDN_BASE_URL wins when it is set - mail images then come off the CDN instead of
+  // the app origin, which keeps them loading even while the app itself is redeploying. A store
+  // logo already stored as a full URL (Cloudinary and the like) is left exactly as it is. The
+  // fallback is a PNG rather than the AVIF the app uses: Outlook cannot render AVIF, and the
+  // masthead shows it on a white chip so the dark wordmark stays legible.
+  const cdnUrl = (env.CDN_BASE_URL || '').replace(/\/$/, '');
+  const assetBase = cdnUrl || siteUrl;
   const storedLogo = store?.storeLogo;
-  // PNG rather than the AVIF the app uses: Outlook cannot render AVIF, and the masthead
-  // shows it on a white chip so the dark wordmark stays legible.
-  const logoUrl = storedLogo ? (/^https?:\/\//i.test(storedLogo) ? storedLogo : `${siteUrl}${storedLogo.startsWith("/") ? "" : "/"}${storedLogo}`) : `${siteUrl}/images/logo-full.png`;
+  const logoUrl = storedLogo
+    ? /^https?:\/\//i.test(storedLogo)
+      ? storedLogo
+      : `${assetBase}/${storedLogo.replace(/^\//, '')}`
+    : `${assetBase}/logo-full.png`;
 
   return {
     appName,
     PlatformName: appName,
     siteUrl,
     WebsiteUrl: siteUrl,
+    cdnUrl: assetBase,
+    CdnUrl: assetBase,
     logoUrl,
     year,
     Year: year,
@@ -64,19 +75,23 @@ export const dispatchEmailAsync = async ({ userId, to, subject, html, templateNa
       const override = await prisma.emailTemplate.findUnique({ where: { key: templateName } }).catch(() => null);
       if (override) {
         finalHtml = await renderTemplateContent(templateName, override.html, variables);
-        if (override.subject) finalSubject = fillPlaceholders(override.subject, variables);
+        if (override.subject) finalSubject = override.subject;
       } else {
         finalHtml = await renderTemplate(templateName, variables);
       }
+
+      // A caller's own subject may carry placeholders too (the code in an OTP subject, the
+      // store's own name), so both paths are filled from the same variable bag as the body.
+      finalSubject = fillPlaceholders(finalSubject, variables);
     }
     if (!finalHtml) {
-      throw new Error("Email HTML content is missing");
+      throw new Error('Email HTML content is missing');
     }
 
     const emailResponse = await sendEmail(to, finalSubject, finalHtml);
     return emailResponse;
   } catch (error) {
-    console.error("EMAIL DISPATCH FAILED:", error);
+    console.error('EMAIL DISPATCH FAILED:', error);
     return null;
   }
 };

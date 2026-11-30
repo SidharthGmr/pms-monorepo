@@ -1,7 +1,7 @@
 import { Prisma, Status } from '@prisma/client';
 import { inject, injectable } from 'inversify';
 import { TYPES } from '../config/ioc.types';
-import { ListResponseDto, ProductVariantListItemDto, ProductVariantModel, ProductVariantResponseDto, StatusEnum, VariantRatingDto, ProductVariantFilterParams } from '@pms/types';
+import { ListResponseDto, ProductVariantListItemDto, ProductVariantModel, ProductVariantResponseDto, StatusEnum, ProductVariantFilterParams } from '@pms/types';
 import { toVariantResponse } from '../utils/variant-response';
 import NotFoundError from '../exceptions/not-found-error';
 import ForbiddenError from '../exceptions/forbidden-error';
@@ -121,18 +121,6 @@ export class ProductVariantService implements IProductVariantService {
 
   async getAll(filters?: ProductVariantFilterParams): Promise<ListResponseDto<ProductVariantListItemDto>> {
     return this.unitOfWork.ProductVariant.findAll(filters);
-  }
-
-  async rate(id: number, rating: number, userId: string, storeCode: string): Promise<VariantRatingDto> {
-    return this.unitOfWork.transaction(async (tx) => {
-      const variant = await tx.productVariant.findFirst({
-        where: { id, storeCode, deletedAt: null },
-        select: { id: true, storeCode: true },
-      });
-      if (!variant) throw new NotFoundError('Variant not found');
-
-      return this.unitOfWork.ProductVariant.rate(id, rating, userId, variant.storeCode, tx);
-    });
   }
 
   async getById(id: number, storeCode: string): Promise<ProductVariantListItemDto> {

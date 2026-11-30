@@ -21,11 +21,9 @@ export const swaggerOptions = {
       { name: 'BrandName', description: 'Brand name endpoints' },
       { name: 'Dashboard', description: 'Dashboard endpoints' },
       { name: 'Staff', description: 'Staff endpoints' },
-      { name: 'StaffAttendance', description: 'Staff attendance endpoints' },
       { name: 'Order', description: 'Order endpoints' },
       { name: 'OrderItem', description: 'Order item endpoints' },
       { name: 'Payment', description: 'Payment endpoints' },
-      { name: 'StaffSalary', description: 'Staff salary endpoints' },
     ],
     components: {
       securitySchemes: {
@@ -91,7 +89,6 @@ export const swaggerOptions = {
             isActive: { type: 'boolean', example: true }
           }
         },
-
       },
     },
     security: [

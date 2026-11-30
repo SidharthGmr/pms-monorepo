@@ -4,6 +4,7 @@ import { ListResponseDto, UpdateUserDto, UserDto, UserFilterParams } from '@pms/
 export interface IUserRepository {
   findAll(filters: UserFilterParams): Promise<ListResponseDto<UserDto>>;
   findById(id: string): Promise<UserDto | null>;
+  findRoleById(id: string): Promise<string | null>;
   findByEmail(email: string): Promise<UserDto | null>;
   findByPhone(phone: string): Promise<UserDto | null>;
   update(id: string, updatedData: UpdateUserDto): Promise<UserDto>;

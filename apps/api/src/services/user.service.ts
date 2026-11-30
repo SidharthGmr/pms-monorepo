@@ -21,6 +21,10 @@ export class UserService implements IUserService {
     return this.unitOfWork.User.findAll(filters);
   }
 
+  async getUserRole(userId: string): Promise<string | null> {
+    return this.unitOfWork.User.findRoleById(userId);
+  }
+
   async getUserById(userId: string): Promise<UserDto | null> {
     const user = await this.unitOfWork.User.findById(userId);
     if (!user) {

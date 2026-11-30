@@ -21,7 +21,7 @@ export interface UseBlobUploadOptions {
 /**
  * One place to upload files to the private Vercel Blob store (/api/blob/upload). Validation,
  * progress and the error toast live here so a page only deals with the URLs it gets back -
- * and those URLs are this app's authenticated /api/blob/view route, not raw blob URLs.
+ * and those URLs are the store's own public blob CDN URLs.
  */
 export function useBlobUpload(options?: UseBlobUploadOptions) {
   const settings = { maxSizeMb: BLOB_MAX_SIZE_MB, kind: 'image' as UploadKind, silent: false, ...options };

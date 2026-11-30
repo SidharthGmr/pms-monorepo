@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 /** Shell prefixes whose users belong to a tenant store and are therefore subject to plan expiry. */
-const GUARDED_PREFIXES = ['/admin', '/dashboard'];
+const GUARDED_PREFIXES = ['/admin'];
 
 export const PLAN_EXPIRED_EVENT = 'pms:plan-expired';
 

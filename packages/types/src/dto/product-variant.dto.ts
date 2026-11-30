@@ -12,8 +12,6 @@ export interface ProductVariantResponseDto {
   barcode: string | null;
   attributes: JsonValue;
   images: string[];
-  rating: number | null;
-  ratingCount: number | null;
   stockQuantity: number;
   sellingPrice: number | null;
   wholesalePrice: number | null;
@@ -66,17 +64,4 @@ export interface ProductVariantAttributeDto {
   attributeValueId: number;
 }
 
-/** What a variant's rating looks like after a vote: the caller's own score plus the new average. */
-export interface VariantRatingDto {
-  variantId: number;
-  /** The star rating this user just gave, 1-5. */
-  userRating: number;
-  /** The variant's average across every rating, one decimal place. */
-  rating: number | null;
-  ratingCount: number;
-}
 
-/** Body accepted by POST /product-variants/rating/:id - only the score travels. */
-export interface RateProductVariantModel {
-  rating: number;
-}

@@ -1,6 +1,6 @@
 import { Prisma, Status } from '@prisma/client';
 import prisma from '../config/prisma';
-import { ListResponseDto, ProductVariantListItemDto, ProductVariantResponseDto, ProductVariantInternalDto, VariantRatingDto, ProductVariantFilterParams } from '@pms/types';
+import { ListResponseDto, ProductVariantListItemDto, ProductVariantResponseDto, ProductVariantInternalDto, ProductVariantFilterParams } from '@pms/types';
 import { EffectivePrice, priceForVariant, pricesForVariants, stockForVariant, stockForVariants } from '../utils/variant-pricing';
 import { IProductVariantRepository } from './interfaces/iproduct-variant.repository';
 
@@ -29,8 +29,6 @@ const productVarientSelect = {
   updatedById: true,
   createdAt: true,
   updatedAt: true,
-  rating: true,
-  ratingCount: true,
 } satisfies Prisma.ProductVariantSelect;
 
 type VariantRow = Prisma.ProductVariantGetPayload<{ select: typeof productVarientSelect }>;
@@ -174,27 +172,6 @@ export class ProductVariantRepository implements IProductVariantRepository {
     const { product, ...variant } = row;
     const [price, stock] = await Promise.all([priceForVariant(id, new Date(), tx), stockForVariant(id, tx)]);
     return { ...decorate(variant, price, stock), product };
-  }
-
-  async rate(id: number, rating: number, userId: string, storeCode: string, tx: Prisma.TransactionClient = prisma): Promise<VariantRatingDto> {
-    await tx.variantRating.upsert({
-      where: { userId_variantId: { userId, variantId: id } },
-      create: { userId, variantId: id, storeCode, rating },
-      update: { rating },
-    });
-
-    const aggregate = await tx.variantRating.aggregate({
-      where: { variantId: id },
-      _avg: { rating: true },
-      _count: { rating: true },
-    });
-
-    const average = aggregate._avg.rating != null ? Math.round(aggregate._avg.rating * 10) / 10 : null;
-    const ratingCount = aggregate._count.rating;
-
-    await tx.productVariant.update({ where: { id }, data: { rating: average, ratingCount } });
-
-    return { variantId: id, userRating: rating, rating: average, ratingCount };
   }
 
   async findById(id: number, tx: Prisma.TransactionClient = prisma): Promise<ProductVariantInternalDto | null> {

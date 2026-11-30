@@ -67,20 +67,21 @@ export class AccountController {
    */
   private sendOtpToUser(user: UserDto): void {
     if (!user.emailVerificationToken) return;
-    const appName = process.env.NEXT_PUBLIC_APP_NAME || 'Stocklivo';
+    // PlatformName, site URL and logo are resolved per store by emailBrandDefaults(); passing
+    // them here would override that with a hard-coded name. The subject keeps its placeholders
+    // for the same reason - the dispatcher fills it from the same bag as the body. Leading with
+    // the code lets the recipient read it off a notification without opening the mail.
+    const appName = env.APP_NAME;
 
     dispatchEmailAsync({
       userId: user.userId,
       to: user.email,
-      subject: `Your ${appName} verification code`,
+      subject: '{{OTP_CODE}} is your {{PlatformName}} verification code',
       templateName: 'otp',
       templateData: {
         FirstName: user.name || user.userName || 'there',
-        PlatformName: appName,
         OTP_CODE: user.emailVerificationToken,
-        OtpExpiryMinutes: OTP_EXPIRY_MINUTES,
-        LoginLink: `${process.env.NEXT_PUBLIC_MAIN_DOMAIN_URL}/login`,
-        Year: String(new Date().getFullYear()),
+        OtpExpiryMinutes: String(OTP_EXPIRY_MINUTES),
       },
     });
 
@@ -204,7 +205,7 @@ export class AccountController {
     // as the entire body and the template never rendered. The link now travels as template data.
     const esc = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     // Email clients need absolute image URLs; the light logo cut reads on the navy masthead.
-    const siteUrl = (process.env.NEXT_PUBLIC_APP_NAME || process.env.NEXT_PUBLIC_MAIN_DOMAIN_URL || process.env.JWT_ISSUER || '').replace(/\/$/, '');
+    const siteUrl = (env.APP_PUBLIC_URL || config.jwt.issuer || '').replace(/\/$/, '');
     const expiresIn = String(config.jwt.emailVerifyExpires).replace(
       /^(\d+)([smhd])$/,
       (_, n, u) => `${n} ${({ s: 'second', m: 'minute', h: 'hour', d: 'day' } as Record<string, string>)[u]}${n === '1' ? '' : 's'}`
@@ -213,16 +214,12 @@ export class AccountController {
     dispatchEmailAsync({
       userId: signupTokenUpdted.userId,
       to: signupTokenUpdted.email,
-      subject: `Verify your email · ${process.env.NEXT_PUBLIC_APP_NAME}`,
+      subject: 'Verify your email · {{PlatformName}}',
       templateName: 'verify-email',
       templateData: {
-        appName: process.env.NEXT_PUBLIC_APP_NAME || 'Stocklivo',
         name: esc(newUser.name || 'there'),
-        verifyUrl: `${process.env.JWT_ISSUER}/verify-email?token=${token}`,
-        siteUrl: siteUrl,
-        logoUrl: `${siteUrl}/logo-full-light.png`,
+        verifyUrl: `${siteUrl}/verify-email?token=${token}`,
         expiresIn,
-        year: String(new Date().getFullYear()),
       },
     });
 
@@ -552,10 +549,7 @@ export class AccountController {
         // as the entire body and the template never rendered. The link now travels as template data.
         const esc = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         // Email clients need absolute image URLs; the light logo cut reads on the navy masthead.
-        const siteUrl = (process.env.NEXT_PUBLIC_APP_NAME || process.env.NEXT_PUBLIC_MAIN_DOMAIN_URL || process.env.JWT_ISSUER || '').replace(
-          /\/$/,
-          ''
-        );
+        const siteUrl = (env.APP_PUBLIC_URL || config.jwt.issuer || '').replace(/\/$/, '');
         const expiresIn = String(config.jwt.passwordResetExpires).replace(
           /^(\d+)([smhd])$/,
           (_, n, u) => `${n} ${({ s: 'second', m: 'minute', h: 'hour', d: 'day' } as Record<string, string>)[u]}${n === '1' ? '' : 's'}`
@@ -564,16 +558,12 @@ export class AccountController {
         dispatchEmailAsync({
           userId: updatedUser.userId,
           to: updatedUser.email,
-          subject: `Reset your password · ${process.env.NEXT_PUBLIC_APP_NAME}`,
+          subject: 'Reset your password · {{PlatformName}}',
           templateName: 'reset-password',
           templateData: {
-            appName: process.env.NEXT_PUBLIC_APP_NAME || 'Stocklivo',
             name: esc(updatedUser.name || 'there'),
             resetUrl: `${siteUrl}/reset-password?token=${token}`,
-            siteUrl: siteUrl,
-            logoUrl: `${siteUrl}/logo-full-light.png`,
             expiresIn,
-            year: String(new Date().getFullYear()),
           },
         });
       }

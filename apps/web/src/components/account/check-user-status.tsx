@@ -35,7 +35,11 @@ export default function CheckUserStatus({ logout }: CheckUserStatusProps) {
   }, [session?.user?.usersId, unitOfService.UserListService]);
 
   useEffect(() => {
-    const interval = setInterval(fetchUserStatus, process.env.NODE_ENV === 'development' ? 50000 : 4000);
+    // One check a minute is enough to catch a deactivated account; the old 4s cadence was
+    // ~900 requests/hour per open tab. A revoked session is caught immediately by the API's
+    // 401 on the next real request anyway.
+    fetchUserStatus();
+    const interval = setInterval(fetchUserStatus, 60_000);
     return () => clearInterval(interval);
   }, [fetchUserStatus]);
 

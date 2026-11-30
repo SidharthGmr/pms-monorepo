@@ -31,8 +31,8 @@ export async function GET() {
       images: blobs
         .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())
         .map((blob) => ({
-          // The store is private, so the usable URL is this app's authenticated serving route.
-          url: `/api/blob/view/${blob.pathname}`,
+          // The store is public, so the blob's own CDN URL is the usable one.
+          url: blob.url,
           pathname: blob.pathname,
           size: blob.size,
           uploadedAt: blob.uploadedAt,

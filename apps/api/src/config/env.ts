@@ -53,6 +53,10 @@ const schema = z.object({
   // Public base URL of the web UI, used to build links inside emails.
   APP_PUBLIC_URL: z.string().url().optional(),
   APP_NAME: z.string().default('Stocklivo'),
+  // Absolute base URL assets are served from. An email client fetches images with no session
+  // and no page context, so the masthead logo must be absolute; when this is set it is
+  // preferred over APP_PUBLIC_URL so mail images come off the CDN rather than the app origin.
+  CDN_BASE_URL: z.preprocess((raw) => (raw === '' ? undefined : raw), z.string().url().optional()),
   // Fallback inbox for new-order notifications when the store has no email on file.
   ADMIN_NOTIFY_EMAIL: z.preprocess((raw) => (raw === '' ? undefined : raw), z.string().email().optional()),
 
@@ -72,14 +76,6 @@ const schema = z.object({
   TWILIO_PHONE_NUMBER: z.preprocess((raw) => (raw === '' ? undefined : raw), z.string().optional()),
   // Prefixed onto bare 10-digit local numbers to make them E.164 for Twilio.
   SMS_DEFAULT_COUNTRY_CODE: z.string().default('+91'),
-
-  // Charges added to every cart (utils/cart-charges.ts). The tax rate is a percentage of the
-  // subtotal; the other amounts are flat, in the store currency. Shipping is waived once the
-  // subtotal reaches CART_FREE_SHIPPING_ABOVE; leave it empty to always charge shipping.
-  CART_TAX_RATE: z.coerce.number().min(0).max(100).default(0),
-  CART_PLATFORM_FEE: z.coerce.number().min(0).default(0),
-  CART_SHIPPING_CHARGE: z.coerce.number().min(0).default(0),
-  CART_FREE_SHIPPING_ABOVE: z.preprocess((raw) => (raw === undefined || raw === '' ? undefined : raw), z.coerce.number().min(0).optional()),
 });
 
 type Env = z.infer<typeof schema>;
@@ -91,6 +87,7 @@ function loadEnv(): Env {
     ...process.env,
     APP_NAME: process.env.APP_NAME || process.env.NEXT_PUBLIC_APP_NAME,
     APP_PUBLIC_URL: process.env.APP_PUBLIC_URL || process.env.NEXT_PUBLIC_MAIN_DOMAIN_URL,
+    CDN_BASE_URL: process.env.CDN_BASE_URL || process.env.NEXT_PUBLIC_CDN_BASE_URL || process.env.NEXT_PUBLIC_CDN_MAIN_DOMAIN_URL,
   };
 
   const parsed = schema.safeParse(raw);

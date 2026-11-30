@@ -36,6 +36,9 @@ const normalizeMediaFields = (node: unknown, depth = 0): void => {
 export default class HttpService implements IHttpService {
   private readonly baseUrl: string;
   private readonly clientId: string;
+  // One instance per content type instead of a new axios instance + interceptor per request.
+  // The bearer token is attached per request below, so caching stays token-safe.
+  private readonly instances = new Map<string, AxiosInstance>();
 
   constructor() {
     this.baseUrl = config.apiBaseUrl;
@@ -59,6 +62,9 @@ export default class HttpService implements IHttpService {
   }
 
   call(contentType: string = 'application/json'): AxiosInstance {
+    const cached = this.instances.get(contentType);
+    if (cached) return cached;
+
     const instance = axios.create({
       baseURL: this.baseUrl,
       withCredentials: false,
@@ -71,12 +77,15 @@ export default class HttpService implements IHttpService {
       },
     });
 
-    if (typeof window !== 'undefined' && localStorage) {
-      const token = localStorage.getItem('at');
-      if (token) {
-        instance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    // Read the token per request, not at create time, so the cached instance always sends
+    // whatever is currently in localStorage (including a token refreshed by another call).
+    instance.interceptors.request.use((request) => {
+      if (typeof window !== 'undefined' && localStorage) {
+        const token = localStorage.getItem('at');
+        if (token) request.headers['Authorization'] = `Bearer ${token}`;
       }
-    }
+      return request;
+    });
 
     instance.interceptors.response.use(
       // `validateStatus` resolves every status below 500, so a 401 arrives here as a normal
@@ -118,7 +127,6 @@ export default class HttpService implements IHttpService {
           if (!newToken) return response;
 
           localStorage.setItem('at', newToken);
-          instance.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
           originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
 
           // Retry the original request once with the new token.
@@ -136,6 +144,7 @@ export default class HttpService implements IHttpService {
       }
     );
 
+    this.instances.set(contentType, instance);
     return instance;
   }
 }

@@ -12,10 +12,10 @@ import { notificationIcon, notificationTone, useRelativeTime } from '@/component
 import { NotificationDto } from '@pms/types';
 import { ArrowRight, Bell, CheckCheck, X } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 /**
- * Top-bar notification bell for both the admin and the customer dashboard. The badge polls for
+ * Top-bar notification bell for the admin area. The badge polls for
  * the unread count; the list itself is only fetched once the panel is opened, so a signed-in
  * user sitting on a page costs one small request a minute.
  *
@@ -30,7 +30,6 @@ export function NotificationBell() {
   const { currentUser } = useGetCurrentUser();
   const { t } = useLocale();
   const relativeTime = useRelativeTime();
-  const pathname = usePathname();
   const signedIn = !!currentUser;
   const router = useRouter();
 
@@ -46,8 +45,7 @@ export function NotificationBell() {
 
   if (!signedIn) return null;
 
-  // /admin and /dashboard are role-gated in middleware.ts, so stay in the current area.
-  const allHref = pathname?.startsWith('/dashboard') ? '/dashboard/notifications' : '/admin/notifications';
+  const allHref = '/admin/notifications';
 
   const openNotification = (notification: NotificationDto) => {
     if (!notification.isRead) markRead.mutate({ ids: [notification.id] });

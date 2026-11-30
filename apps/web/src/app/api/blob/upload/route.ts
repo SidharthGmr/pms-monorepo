@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
     const pathname = `assets/${subFolder ? `${subFolder}/` : ''}${name}`;
 
     const blob = await put(pathname, file, {
-      access: 'private',
+      access: 'public',
       addRandomSuffix: false,
       ...(file.type ? { contentType: file.type } : {}),
     });
@@ -87,8 +87,8 @@ export async function POST(req: NextRequest) {
       success: true,
       message: 'File uploaded successfully',
       data: {
-        // The store is private, so the usable URL is this app's authenticated serving route.
-        url: `/api/blob/view/${blob.pathname}`,
+        // The store is public, so the blob's own CDN URL is the usable one.
+        url: blob.url,
         pathname: blob.pathname,
         // What forms persist: the bare file name, prefixed back at read time.
         name,

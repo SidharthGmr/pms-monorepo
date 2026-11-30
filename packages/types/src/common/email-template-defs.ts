@@ -16,7 +16,7 @@ export interface EmailTemplateDef {
   sampleData: Record<string, string>;
 }
 
-export const EMAIL_TEMPLATE_BRAND_VARIABLES = ["PlatformName", "WebsiteUrl", "appName", "siteUrl", "logoUrl", "year"];
+export const EMAIL_TEMPLATE_BRAND_VARIABLES = ["PlatformName", "WebsiteUrl", "appName", "siteUrl", "cdnUrl", "logoUrl", "year"];
 
 const sampleItemsRows = [
   '<tr><td style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:13px;color:#0f172a;font-weight:bold;">Wireless Optical Mouse<br /><span style="font-weight:normal;font-size:11px;color:#64748b;">₹649.00 each</span></td><td align="center" style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:13px;color:#334155;">2</td><td align="right" style="padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:13px;color:#0f172a;font-weight:bold;">₹1,298.00</td></tr>',
@@ -51,8 +51,8 @@ export const EMAIL_TEMPLATE_DEFS: EmailTemplateDef[] = [
   {
     key: "otp",
     name: "One-Time Code (Forgot Password)",
-    description: "Carries the one-time verification code for sign-in and password recovery.",
-    defaultSubject: "Your {{PlatformName}} verification code",
+    description: "Carries the one-time verification code sent when an account is created or re-verified.",
+    defaultSubject: "{{OTP_CODE}} is your {{PlatformName}} verification code",
     variables: ["FirstName", "OTP_CODE", "OtpExpiryMinutes"],
     sampleData: {
       FirstName: "Aarav",

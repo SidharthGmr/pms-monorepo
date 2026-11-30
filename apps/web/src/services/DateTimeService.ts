@@ -1,56 +1,59 @@
 import { injectable } from 'inversify';
 import IDateTimeService from './interfaces/IDateTimeService';
-import moment from 'moment';
-import 'moment-timezone';
 import DropdownBasicDto from '@/types/dropdown-basic.dto';
+
+// Built on Intl instead of moment + moment-timezone: the timezone database alone was several
+// hundred KB in the shared bundle, loaded on every page for one formatting function.
+const DEFAULT_TIMEZONE = 'Asia/Kolkata';
+
+const formatterCache = new Map<string, Intl.DateTimeFormat>();
+
+function getFormatter(timezone: string, displayTime: boolean): Intl.DateTimeFormat {
+  const key = `${timezone}|${displayTime}`;
+  let formatter = formatterCache.get(key);
+  if (!formatter) {
+    try {
+      formatter = new Intl.DateTimeFormat('en-IN', {
+        timeZone: timezone,
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        ...(displayTime ? { hour: 'numeric', minute: '2-digit', hour12: true } : {}),
+      });
+    } catch {
+      // An invalid saved timezone must not crash every date cell.
+      formatter = new Intl.DateTimeFormat('en-IN', {
+        timeZone: DEFAULT_TIMEZONE,
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        ...(displayTime ? { hour: 'numeric', minute: '2-digit', hour12: true } : {}),
+      });
+    }
+    formatterCache.set(key, formatter);
+  }
+  return formatter;
+}
 
 @injectable()
 export default class DateTimeService implements IDateTimeService {
   constructor() {}
   convertToLocalDate(dateTimeOffset: Date | string, displayTime?: boolean, timezone?: string): string {
-    if (!timezone) {
-      if (typeof window !== 'undefined') {
-        const savedTimeZone = localStorage.getItem('utz') || '';
-        if (!savedTimeZone) {
-          timezone = 'US/Pacific';
-        } else {
-          timezone = savedTimeZone;
-        }
-      }
+    if (!timezone && typeof window !== 'undefined') {
+      timezone = localStorage.getItem('utz') || '';
     }
+    timezone = timezone || DEFAULT_TIMEZONE;
 
-    timezone = timezone || 'US/Pacific';
-
-    // Parse the DateTimeOffset string and extract the relevant components
     const dateTime = new Date(dateTimeOffset as unknown as string);
-    const year = dateTime.getFullYear();
-    const month = dateTime.getMonth() + 1; // Months are zero-based, so add 1
-    const day = dateTime.getDate();
-    const hours = dateTime.getHours();
-    const minutes = dateTime.getMinutes();
-    const seconds = dateTime.getSeconds();
+    if (isNaN(dateTime.getTime())) return '';
 
-    // Create a new Date object using the DateTimeOffset components
-    const date = new Date(year, month - 1, day, hours, minutes, seconds);
-    //const utcDate = moment.utc(date, 'DD-MM-YYYY h:mm:ss A');
+    const parts = getFormatter(timezone, !!displayTime).formatToParts(dateTime);
+    const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? '';
 
-    const formattedDateString = displayTime
-      ? moment.utc(date).tz(timezone).format('DD MMM, YYYY h:mm a')
-      : moment.utc(date).tz(timezone).format('DD MMM, YYYY');
-
-    // const formattedDateString = displayTime
-    //   ? moment(date).locale('en').format('DD MMM, YYYY h:mm a')
-    //   : moment(date).locale('en').format('DD MMM, YYYY');
-
-    // // Convert the date to the user's timezone
-    // const localDateString = date.toLocaleString('en-IN', {
-    //   timeZone: timezone,
-    //   dateStyle: 'medium',
-    //   timeStyle: 'short',
-    // });
-    // const formattedDateString = displayTime ? localDateString.replace(' at', ',') : localDateString.split('at')[0];
-
-    return formattedDateString;
+    // Matches the previous moment formats: "27 Nov, 2026" / "27 Nov, 2026 4:05 pm".
+    const datePart = `${get('day')} ${get('month')}, ${get('year')}`;
+    if (!displayTime) return datePart;
+    return `${datePart} ${get('hour')}:${get('minute')} ${get('dayPeriod').toLowerCase()}`;
   }
 
   convertTimeToAmPm(time: string | null): string {
@@ -125,44 +128,47 @@ export default class DateTimeService implements IDateTimeService {
   }
 
   calculateDateDiff(fromDate: Date, toDate: Date): { year: number; month: number; days: number } {
-    const diff = moment(toDate).diff(moment(fromDate), 'milliseconds');
-    const duration = moment.duration(diff);
-    return {
-      year: duration.years(),
-      month: duration.months(),
-      days: duration.days(),
-    };
+    // Calendar diff: whole years, then whole months, then leftover days.
+    const from = new Date(fromDate);
+    const to = new Date(toDate);
+    let year = to.getFullYear() - from.getFullYear();
+    let month = to.getMonth() - from.getMonth();
+    let days = to.getDate() - from.getDate();
+
+    if (days < 0) {
+      month -= 1;
+      // Days in the month before `to`.
+      days += new Date(to.getFullYear(), to.getMonth(), 0).getDate();
+    }
+    if (month < 0) {
+      year -= 1;
+      month += 12;
+    }
+    return { year, month, days };
   }
 
   formatDate(date: Date | string): string {
-    const now = moment();
-    const inputDate = moment(date);
+    const now = new Date();
+    const inputDate = new Date(date);
+    if (isNaN(inputDate.getTime())) return '';
 
-    if (inputDate.isSame(now, 'day')) {
-      const hoursDiff = now.diff(inputDate, 'hours');
-      const minutesDiff = now.diff(inputDate, 'minutes');
+    const diffMs = now.getTime() - inputDate.getTime();
+    const minutesDiff = Math.floor(diffMs / 60_000);
+    const hoursDiff = Math.floor(diffMs / 3_600_000);
 
-      if (minutesDiff <= 0) {
-        return 'just now';
-      }
-
-      if (minutesDiff < 60) {
-        return `${minutesDiff} minutes ago`;
-      }
-
+    const sameDay = now.toDateString() === inputDate.toDateString();
+    if (sameDay) {
+      if (minutesDiff <= 0) return 'just now';
+      if (minutesDiff < 60) return `${minutesDiff} minutes ago`;
       return `${hoursDiff} hours ago`;
     }
 
-    if (inputDate.isSame(now.subtract(1, 'day'), 'day')) {
-      return 'yesterday';
-    }
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    if (yesterday.toDateString() === inputDate.toDateString()) return 'yesterday';
 
-    const hoursDiff = now.diff(inputDate, 'hours');
+    if (hoursDiff >= 0 && hoursDiff < 24) return `${hoursDiff} hours ago`;
 
-    if (hoursDiff < 24) {
-      return inputDate.fromNow();
-    }
-
-    return inputDate.format('D MMM, YYYY h:mm a');
+    return this.convertToLocalDate(inputDate, true);
   }
 }

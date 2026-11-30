@@ -4,10 +4,10 @@ import { Button } from '@/components/ui/button';
 import GradientPanel from '@/components/common/gradient-panel';
 import { BRAND } from '@/data/theme.config';
 import { FAQS } from '@/data/landing.config';
-import * as AccordionPrimitive from '@radix-ui/react-accordion';
-import { ChevronDown, MessageCircle, Phone } from 'lucide-react';
+import { MessageCircle, Phone } from 'lucide-react';
 import Link from 'next/link';
 import SectionHeader from './SectionHeader';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 // Uses the Radix primitive directly: the shared ui/accordion trigger ships with the admin's
 // filled grey/blue styling, which is wrong for a marketing page. Items render as cards, the
@@ -38,7 +38,16 @@ export default function Faq() {
           </GradientPanel>
         </div>
 
-        <AccordionPrimitive.Root type="single" collapsible defaultValue="faq-0" className="space-y-3">
+        <Accordion type="single" collapsible defaultValue={FAQS[0].q}>
+          {FAQS.map((item) => (
+            <AccordionItem key={item.q} value={item.q}>
+              <AccordionTrigger>{item.q}</AccordionTrigger>
+              <AccordionContent>{item.a}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+
+        {/* <AccordionPrimitive.Root type="single" collapsible defaultValue="faq-0" className="space-y-3">
           {FAQS.map((item, index) => (
             <AccordionPrimitive.Item
               key={item.q}
@@ -58,7 +67,7 @@ export default function Faq() {
               </AccordionPrimitive.Content>
             </AccordionPrimitive.Item>
           ))}
-        </AccordionPrimitive.Root>
+        </AccordionPrimitive.Root> */}
       </div>
     </section>
   );

@@ -17,13 +17,12 @@ import config from '@/config';
 import { useGetUserById } from '@/hooks/service-hooks/useUserList.service.hook';
 import useLogout from '@/hooks/use-logout';
 import useGetCurrentUser from '@/hooks/useGetCurrentUser';
-import { Roles, UserDto } from '@pms/types';
+import { UserDto } from '@pms/types';
 import { LogOut, Store, UserRound } from 'lucide-react';
 import { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CartIndicator } from '../cart-indicator';
 import { FullscreenToggle } from '../fullscreen-toggle';
 import { GlobalSearch } from '../global-search';
 import { NotificationBell } from '../notification-bell';
@@ -73,7 +72,6 @@ export default function HeaderDashboard() {
       <HeaderMenusProvider>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           {/* <Separator orientation="vertical" className="hidden h-5 sm:block" /> */}
-          {currentUser?.role === Roles.USER && <CartIndicator />}
           <FullscreenToggle />
           <NotificationBell />
           <SettingsMenu />

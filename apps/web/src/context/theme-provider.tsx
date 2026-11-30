@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 type Theme =
   | 'dark'
@@ -83,13 +83,18 @@ export function ThemeProvider({ children, defaultTheme = 'system', storageKey = 
     root.classList.add(theme);
   }, [theme]);
 
-  const value = {
-    theme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme);
-      setTheme(theme);
-    },
-  };
+  // Memoised so a parent re-render (e.g. a session refresh) doesn't hand every useTheme
+  // consumer a new context value and re-render them all.
+  const value = useMemo(
+    () => ({
+      theme,
+      setTheme: (next: Theme) => {
+        localStorage.setItem(storageKey, next);
+        setTheme(next);
+      },
+    }),
+    [theme, storageKey]
+  );
 
   return (
     <ThemeProviderContext.Provider {...props} value={value}>

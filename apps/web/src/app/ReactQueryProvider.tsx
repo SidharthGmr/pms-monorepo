@@ -13,6 +13,9 @@ export default function ReactQueryProvider({ children }: { children: React.React
             // With SSR, we usually want to set some default staleTime
             // above 0 to avoid refetching immediately on the client
             staleTime: 60 * 1000,
+            // Admin lists refetch on navigation/mutation; refiring every mounted query on tab
+            // focus hammered the API without changing what the user sees.
+            refetchOnWindowFocus: false,
           },
         },
       })

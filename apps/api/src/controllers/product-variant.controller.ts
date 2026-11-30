@@ -3,7 +3,7 @@ import { container } from '../config/ioc.config';
 import { TYPES } from '../config/ioc.types';
 import IUnitOfService from '../services/interfaces/iunitof.service';
 import { Status } from '@prisma/client';
-import { CustomResponse, ListResponseDto, ProductVariantListItemDto, ProductVariantModel, ProductVariantResponseDto, ProductVariantFilterParams, VariantRatingDto } from '@pms/types';
+import { CustomResponse, ListResponseDto, ProductVariantListItemDto, ProductVariantModel, ProductVariantResponseDto, ProductVariantFilterParams } from '@pms/types';
 import { MISSING_STORE_CODE } from '../constants/responses';
 
 // `?productIds=12,15,18` -> [12, 15, 18]. Anything that is not a positive whole number is dropped,
@@ -70,20 +70,6 @@ export class ProductVariantController {
     return res.status(200).json({ success: true, message: 'Product variant fetched successfully', data: variant });
   };
 
-  rate = async (req: Request, res: Response): Promise<Response<CustomResponse<VariantRatingDto>>> => {
-    const userId = req.user?.userId as string;
-    const storeCode = req.user?.storeCode;
-    const id = parseInt(req.params['id'] as string);
-
-    if (!storeCode || !userId) {
-      return res.status(400).json(MISSING_STORE_CODE);
-    }
-    if (isNaN(id)) return res.status(400).json({ success: false, message: 'Invalid variant id' });
-
-    const { rating } = req.body as { rating: number };
-    const data = await this.unitOfService.ProductVariant.rate(id, rating, userId, storeCode);
-    return res.status(200).json({ success: true, message: 'Rating saved successfully', data });
-  };
 
   create = async (req: Request, res: Response): Promise<Response<CustomResponse<ProductVariantResponseDto>>> => {
     const userId = req.user?.userId as string;

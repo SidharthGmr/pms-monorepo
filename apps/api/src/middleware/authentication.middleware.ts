@@ -24,6 +24,10 @@ const planExpired = (res: Response) => {
   res.status(402).json(response);
 };
 
+// Resolved once per process: the service graph is stateless, and this middleware runs on
+// every authenticated request.
+const unitOfService = container.get<IUnitOfService>(TYPES.IUnitOfService);
+
 const createAuthMiddleware =
   (opts: { enforcePlan: boolean }) => async (req: Request, res: Response, next: NextFunction) => {
     const authHeader = req.headers.authorization;
@@ -57,7 +61,6 @@ const createAuthMiddleware =
         return unauthorized(res, "Session is no longer valid. Please login again.");
       }
 
-      const unitOfService = container.get<IUnitOfService>(TYPES.IUnitOfService);
       const session = await unitOfService.UserSession.validateAccessToken(sessionId, token);
 
       if (!session) {

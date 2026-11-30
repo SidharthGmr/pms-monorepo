@@ -4,6 +4,7 @@ import { ListResponseDto, UpdateUserDto, UserDto, UserFilterParams } from '@pms/
 export interface IUserService {
   getAll(filters: UserFilterParams): Promise<ListResponseDto<UserDto>>;
   getUserById(userId: string): Promise<UserDto | null>;
+  getUserRole(userId: string): Promise<string | null>;
   getByEmail(email: string, includePassword?: boolean): Promise<UserDto | null>;
   update(userId: string, updatedData: UpdateUserDto): Promise<UserDto | null>;
   updateStatus(userId: string, updatedData: UpdateUserDto): Promise<UserDto | null>;

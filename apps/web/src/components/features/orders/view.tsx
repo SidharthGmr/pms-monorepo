@@ -15,7 +15,6 @@ import {
 } from '@/components/common/detail-document';
 import DetailDocumentSkeleton from '@/components/skelton/detailDocument-Skeleton';
 import CreateReturnDialog from '@/components/features/order-returns/create-return';
-import OrderItemReviewCell from '@/components/features/reviews/order-item-review-cell';
 import OrderStatusMenu from '@/components/features/orders/status-menu';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
@@ -24,7 +23,6 @@ import { TYPES } from '@/config/types';
 
 import { useGetOrder, useShareOrder } from '@/hooks/service-hooks/useOrderService';
 import { useFetchMyStore } from '@/hooks/service-hooks/useStoreService';
-import { useGetAllReviews } from '@/hooks/service-hooks/useReviewService';
 
 import useGetCurrentUser from '@/hooks/useGetCurrentUser';
 import { formatPrice } from '@/lib/format-price';
@@ -50,7 +48,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { ReactNode, useState } from 'react';
 import { amountInWords } from '@/lib/amount-in-words';
-import { downloadInvoicePdf } from './invoice-pdf';
 import { orderToTaxInvoice } from './order-invoice';
 import { downloadTemplateBill } from './template-bill';
 import { OrderItemDto, Roles } from '@pms/types';
@@ -114,14 +111,9 @@ export default function OrderDetailsView({ idOrNumber }: OrderDetailsViewProps) 
   const { data: response, isLoading, isError } = useGetOrder(idOrNumber);
   const order = response?.data?.data;
 
-  // Rating is only offered to the buyer looking at their own order - the API rejects a
-  // review for anyone else's order, so showing the control to staff would just 403.
   const { currentUser } = useGetCurrentUser();
-  const isOwnOrder = !!order?.customerId && !!currentUser?.usersId && order.customerId === currentUser.usersId;
   // Moving an order through its stages is an operator action; customers only watch it move.
   const canChangeStatus = currentUser?.role === Roles.ADMIN || currentUser?.role === Roles.SUPER_ADMIN;
-  const { data: reviewsResponse } = useGetAllReviews({ orderId: order?.id ?? 0 }, isOwnOrder && !!order?.id);
-  const myReviews = reviewsResponse?.data?.data?.data ?? [];
 
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const shareMutation = useShareOrder();
@@ -149,6 +141,9 @@ export default function OrderDetailsView({ idOrNumber }: OrderDetailsViewProps) 
       try {
         await downloadTemplateBill(orderToTaxInvoice(order), logoUrl, `${order.orderNumber}.pdf`);
       } catch {
+        // Loaded on demand: jsPDF only ever runs from this click handler, so it stays out of
+        // the route bundle.
+        const { downloadInvoicePdf } = await import('./invoice-pdf');
         await downloadInvoicePdf(order, logoUrl);
       }
     } catch (error) {
@@ -346,11 +341,6 @@ export default function OrderDetailsView({ idOrNumber }: OrderDetailsViewProps) 
                   // again would read "GST@18% @ 18%".
                   taxLabel: item.taxRate ? (item.taxName?.includes('%') ? item.taxName : `${item.taxName ?? 'GST'} @ ${item.taxRate}%`) : null,
                   total: item.totalPrice ?? item.unitPrice * item.quantity,
-                  extra: isOwnOrder ? (
-                    <div className="mt-1.5">
-                      <OrderItemReviewCell orderId={order.id} productId={item.productId} productName={name} reviews={myReviews} />
-                    </div>
-                  ) : null,
                 };
               })}
             />

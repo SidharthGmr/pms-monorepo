@@ -8,23 +8,17 @@ import { IAccountRepository } from "./interfaces/iaccount.repository";
 import { ICategoryRepository } from "./interfaces/icategory.repository";
 import { IProductRepository } from "./interfaces/iproduct.repository";
 import { IProductVariantRepository } from "./interfaces/iproduct-variant.repository";
-import { IStaffAttendanceRepository } from "./interfaces/istaff-attendance.repository";
+import { IStaffRepository } from "./interfaces/istaff.repository";
 import { IOrderRepository } from "./interfaces/iorder.repository";
 import { IOrderReturnRepository } from "./interfaces/iorder-return.repository";
 import { IOrderItemRepository } from "./interfaces/iorder-item.repository";
 import { IPaymentRepository } from "./interfaces/ipayment.repository";
-import { IStaffSalaryRepository } from "./interfaces/istaff-salary.repository";
 import { IDashboardRepository } from "./interfaces/idashboard.repository";
 import { IBrandNameRepository } from "./interfaces/ibrand-name.repository";
-import { IStaffRepository } from "./interfaces/istaff.repository";
 import { IStoreRepository } from "./interfaces/istore.repository";
 import { IPurchaseRepository } from "./interfaces/ipurchase.repository";
 import { ISupplierRepository } from "./interfaces/isupplier.repository";
-import { ICartRepository } from "./interfaces/icart.repository";
 import { IUserSessionRepository } from "./interfaces/iuser-session.repository";
-import { IReviewRepository } from "./interfaces/ireview.repository";
-import { IReviewReplyRepository } from "./interfaces/ireview-reply.repository";
-import { IWishlistRepository } from "./interfaces/iwishlist.repository";
 import { IMasterAttributeRepository } from "./interfaces/imaster-attribute.repository";
 import { IMasterEntryRepository } from "./interfaces/imaster-entry.repository";
 import { IPriceHistoryRepository } from "./interfaces/iprice-history.repository";
@@ -32,9 +26,7 @@ import { IContactMessageRepository } from "./interfaces/icontact-message.reposit
 import { IEmailTemplateRepository } from "./interfaces/iemail-template.repository";
 import { ISettingRepository } from "./interfaces/isetting.repository";
 import { ISubscriberRepository } from "./interfaces/isubscriber.repository";
-import { ICmsPageRepository } from "./interfaces/icms-page.repository";
 import { INotificationRepository } from "./interfaces/inotification.repository";
-import { ICatalogRepository } from "./interfaces/icatalog.repository";
 import { ITaxRepository } from "./interfaces/itax.repository";
 import { IEstimateRepository } from "./interfaces/iestimate.repository";
 import { IExpenseRepository } from "./interfaces/iexpense.repository";
@@ -48,23 +40,17 @@ export default class UnitOfWork implements IUnitOfWork {
   public Category: ICategoryRepository;
   public Product: IProductRepository;
   public ProductVariant: IProductVariantRepository;
-  public StaffAttendance: IStaffAttendanceRepository;
+  public Staff: IStaffRepository;
   public Order: IOrderRepository;
   public OrderReturn: IOrderReturnRepository;
   public OrderItem: IOrderItemRepository;
   public Payment: IPaymentRepository;
-  public StaffSalary: IStaffSalaryRepository;
   public Dashboard: IDashboardRepository;
   public BrandName: IBrandNameRepository;
-  public Staff: IStaffRepository;
   public Store: IStoreRepository;
   public Purchase: IPurchaseRepository;
   public Supplier: ISupplierRepository;
-  public Cart: ICartRepository;
   public UserSession: IUserSessionRepository;
-  public Review: IReviewRepository;
-  public ReviewReply: IReviewReplyRepository;
-  public Wishlist: IWishlistRepository;
   public MasterAttribute: IMasterAttributeRepository;
   public MasterEntry: IMasterEntryRepository;
   public PriceHistory: IPriceHistoryRepository;
@@ -72,9 +58,7 @@ export default class UnitOfWork implements IUnitOfWork {
   public EmailTemplate: IEmailTemplateRepository;
   public Setting: ISettingRepository;
   public Subscriber: ISubscriberRepository;
-  public CmsPage: ICmsPageRepository;
   public Notification: INotificationRepository;
-  public Catalog: ICatalogRepository;
   public Tax: ITaxRepository;
   public Estimate: IEstimateRepository;
   public Expense: IExpenseRepository;
@@ -88,23 +72,17 @@ export default class UnitOfWork implements IUnitOfWork {
     category = container.get<ICategoryRepository>(TYPES.ICategoryRepository),
     product = container.get<IProductRepository>(TYPES.IProductRepository),
     productVariant = container.get<IProductVariantRepository>(TYPES.IProductVariantRepository),
-    staffAttendance = container.get<IStaffAttendanceRepository>(TYPES.IStaffAttendanceRepository),
+    staff = container.get<IStaffRepository>(TYPES.IStaffRepository),
     order = container.get<IOrderRepository>(TYPES.IOrderRepository),
     orderReturn = container.get<IOrderReturnRepository>(TYPES.IOrderReturnRepository),
     orderItem = container.get<IOrderItemRepository>(TYPES.IOrderItemRepository),
     payment = container.get<IPaymentRepository>(TYPES.IPaymentRepository),
-    staffSalary = container.get<IStaffSalaryRepository>(TYPES.IStaffSalaryRepository),
     dashboard = container.get<IDashboardRepository>(TYPES.IDashboardRepository),
     brandName = container.get<IBrandNameRepository>(TYPES.IBrandNameRepository),
-    staff = container.get<IStaffRepository>(TYPES.IStaffRepository),
     store = container.get<IStoreRepository>(TYPES.IStoreRepository),
     purchase = container.get<IPurchaseRepository>(TYPES.IPurchaseRepository),
     supplier = container.get<ISupplierRepository>(TYPES.ISupplierRepository),
-    cart = container.get<ICartRepository>(TYPES.ICartRepository),
     userSession = container.get<IUserSessionRepository>(TYPES.IUserSessionRepository),
-    review = container.get<IReviewRepository>(TYPES.IReviewRepository),
-    reviewReply = container.get<IReviewReplyRepository>(TYPES.IReviewReplyRepository),
-    wishlist = container.get<IWishlistRepository>(TYPES.IWishlistRepository),
     masterAttribute = container.get<IMasterAttributeRepository>(TYPES.IMasterAttributeRepository),
     masterEntry = container.get<IMasterEntryRepository>(TYPES.IMasterEntryRepository),
     priceHistory = container.get<IPriceHistoryRepository>(TYPES.IPriceHistoryRepository),
@@ -112,9 +90,7 @@ export default class UnitOfWork implements IUnitOfWork {
     emailTemplate = container.get<IEmailTemplateRepository>(TYPES.IEmailTemplateRepository),
     setting = container.get<ISettingRepository>(TYPES.ISettingRepository),
     subscriber = container.get<ISubscriberRepository>(TYPES.ISubscriberRepository),
-    cmsPage = container.get<ICmsPageRepository>(TYPES.ICmsPageRepository),
     notification = container.get<INotificationRepository>(TYPES.INotificationRepository),
-    catalog = container.get<ICatalogRepository>(TYPES.ICatalogRepository),
     tax = container.get<ITaxRepository>(TYPES.ITaxRepository),
     estimate = container.get<IEstimateRepository>(TYPES.IEstimateRepository),
     expense = container.get<IExpenseRepository>(TYPES.IExpenseRepository),
@@ -127,23 +103,17 @@ export default class UnitOfWork implements IUnitOfWork {
     this.Category = category;
     this.Product = product;
     this.ProductVariant = productVariant;
-    this.StaffAttendance = staffAttendance;
+    this.Staff = staff;
     this.Order = order;
     this.OrderReturn = orderReturn;
     this.OrderItem = orderItem;
     this.Payment = payment;
-    this.StaffSalary = staffSalary;
     this.Dashboard = dashboard;
     this.BrandName = brandName;
-    this.Staff = staff;
     this.Store = store;
     this.Purchase = purchase;
     this.Supplier = supplier;
-    this.Cart = cart;
     this.UserSession = userSession;
-    this.Review = review;
-    this.ReviewReply = reviewReply;
-    this.Wishlist = wishlist;
     this.MasterAttribute = masterAttribute;
     this.MasterEntry = masterEntry;
     this.PriceHistory = priceHistory;
@@ -151,9 +121,7 @@ export default class UnitOfWork implements IUnitOfWork {
     this.EmailTemplate = emailTemplate;
     this.Setting = setting;
     this.Subscriber = subscriber;
-    this.CmsPage = cmsPage;
     this.Notification = notification;
-    this.Catalog = catalog;
     this.Tax = tax;
     this.Estimate = estimate;
     this.Expense = expense;

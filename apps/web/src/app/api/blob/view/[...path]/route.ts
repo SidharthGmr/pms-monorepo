@@ -6,9 +6,11 @@ import { authOptions } from '@/app/api/auth/[...nextauth]/options';
 export const dynamic = 'force-dynamic';
 
 /**
- * Serves files from the PRIVATE Vercel Blob store. The blob's own URL is not publicly
- * fetchable, so every <img src> / download link in the app points here instead; the NextAuth
- * session cookie rides along on same-origin requests, which is the whole access check.
+ * Legacy serving route for the now-PUBLIC Vercel Blob store. New uploads hand out the blob's
+ * own CDN URL, so nothing needs this route any more; it stays so values persisted while the
+ * store was private keep resolving. The session check below no longer gates anything - the
+ * same bytes are anonymously fetchable at the blob's public URL - so it is left only to keep
+ * this route from being a convenient enumeration surface.
  */
 export async function GET(_req: NextRequest, { params }: { params: { path: string[] } }) {
   const pathname = (params.path ?? []).join('/');
@@ -30,7 +32,7 @@ export async function GET(_req: NextRequest, { params }: { params: { path: strin
   }
 
   try {
-    const file = await get(pathname, { access: 'private' });
+    const file = await get(pathname, { access: 'public' });
 
     if (!file || file.statusCode !== 200 || !file.stream) {
       return NextResponse.json({ success: false, message: 'File not found' }, { status: 404 });
@@ -40,9 +42,8 @@ export async function GET(_req: NextRequest, { params }: { params: { path: strin
       headers: {
         'Content-Type': file.blob?.contentType || 'application/octet-stream',
         'Content-Disposition': 'inline',
-        // The logo is public and its filename is timestamped, so caches may keep it for a day;
-        // everything else needs a session to fetch, so only the browser cache may keep it.
-        'Cache-Control': isPublicBranding ? 'public, max-age=86400' : 'private, max-age=3600',
+        // Filenames are timestamped and the store is public, so shared caches may keep them.
+        'Cache-Control': 'public, max-age=86400',
       },
     });
   } catch (error: any) {

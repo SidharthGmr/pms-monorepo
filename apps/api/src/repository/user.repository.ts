@@ -87,6 +87,15 @@ export class UserRepository implements IUserRepository {
     return user ? toUserDto(user) : null;
   }
 
+  /** Role-only lookup for the RBAC middleware: no profile join, no DTO mapping. */
+  async findRoleById(userId: string): Promise<string | null> {
+    const user = await prisma.users.findUnique({
+      where: { userId, status: Status.Published },
+      select: { role: true },
+    });
+    return user ? user.role : null;
+  }
+
   async findByPhone(phone: string): Promise<UserDto | null> {
     const user = await prisma.users.findFirst({
       where: { phone, status: Status.Published },

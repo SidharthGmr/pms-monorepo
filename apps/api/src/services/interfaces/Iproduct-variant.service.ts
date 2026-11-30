@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { ListResponseDto, ProductVariantListItemDto, ProductVariantModel, ProductVariantResponseDto, VariantRatingDto, ProductVariantFilterParams } from '@pms/types';
+import { ListResponseDto, ProductVariantListItemDto, ProductVariantModel, ProductVariantResponseDto, ProductVariantFilterParams } from '@pms/types';
 export interface IProductVariantService {
   create(data: ProductVariantModel, userId: string, storeCode: string): Promise<ProductVariantResponseDto>;
   update(data: ProductVariantModel, id: number, storeCode: string): Promise<ProductVariantResponseDto>;
@@ -8,7 +8,6 @@ export interface IProductVariantService {
   getById(id: number, storeCode: string): Promise<ProductVariantListItemDto>;
 
 
-  rate(id: number, rating: number, userId: string, storeCode: string): Promise<VariantRatingDto>;
 
 
 

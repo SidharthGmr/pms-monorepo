@@ -7,6 +7,10 @@ import { container } from '../config/ioc.config';
 import { Role } from '@prisma/client';
 
 
+// Resolved once per process, not per request: the service graph is stateless and
+// rebuilding ~60 transient objects on every call was measurable garbage-collection load.
+const unitOfService = container.get<IUnitOfService>(TYPES.IUnitOfService);
+
 /**
  * RBAC middleware — must be placed AFTER authenticateToken so that req.user is populated.
  * Usage: router.get('/admin', authenticateToken, authorization([Role.ADMIN]), handler)
@@ -23,10 +27,11 @@ const authorization = (roles: Array<Role>) => {
       return res.status(401).json(response);
     }
 
-    const unitOfService = container.get<IUnitOfService>(TYPES.IUnitOfService);
-    const user = await unitOfService.User.getUserById(userId);
+    // Role-only lookup: the full user DTO (profile join included) was fetched here on
+    // every protected request although only the role is compared.
+    const role = await unitOfService.User.getUserRole(userId);
 
-    if (!user) {
+    if (!role) {
       const response: CustomResponse<PlainDto> = {
         success: false,
         message: 'User not found',
@@ -35,7 +40,7 @@ const authorization = (roles: Array<Role>) => {
     }
 
     // Ensure the user's role is contained in the authorized roles.
-    const hasMatchingRole = roles.includes(user.role as Role);
+    const hasMatchingRole = roles.includes(role as Role);
     if (hasMatchingRole) {
       next();
     } else {

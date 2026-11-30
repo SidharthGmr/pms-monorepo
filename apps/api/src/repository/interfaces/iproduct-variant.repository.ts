@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { ListResponseDto, ProductVariantListItemDto, ProductVariantResponseDto, ProductVariantInternalDto, VariantRatingDto, ProductVariantFilterParams } from '@pms/types';
+import { ListResponseDto, ProductVariantListItemDto, ProductVariantResponseDto, ProductVariantInternalDto, ProductVariantFilterParams } from '@pms/types';
 export interface IProductVariantRepository {
   findAll(filters?: ProductVariantFilterParams): Promise<ListResponseDto<ProductVariantListItemDto>>;
 
@@ -7,7 +7,6 @@ export interface IProductVariantRepository {
 
   findDetailById(id: number, storeCode: string, tx?: Prisma.TransactionClient): Promise<ProductVariantListItemDto | null>;
 
-  rate(id: number, rating: number, userId: string, storeCode: string, tx?: Prisma.TransactionClient): Promise<VariantRatingDto>;
 
   findById(id: number, tx?: Prisma.TransactionClient): Promise<ProductVariantInternalDto | null>;
 

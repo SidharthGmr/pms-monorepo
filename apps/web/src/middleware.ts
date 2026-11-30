@@ -20,8 +20,7 @@ export default withAuth(function middleware(req) {
   // future role that contains another one (SUPER_ADMIN contains ADMIN) inherit its pages.
   const accessControlMap: Record<string, Roles[]> = {
     '/superadmin/': [Roles.SUPER_ADMIN],
-    '/admin/': [Roles.ADMIN, Roles.SUPER_ADMIN],
-    '/dashboard/': [Roles.USER, Roles.STAFF],
+    '/admin/': [Roles.ADMIN, Roles.SUPER_ADMIN, Roles.STAFF],
   };
 
   for (const [prefix, requiredRoles] of Object.entries(accessControlMap)) {
@@ -45,7 +44,6 @@ export const config = {
   matcher: [
     '/admin/:path*',
     '/superadmin/:path*',
-    '/dashboard/:path*',
     '/account/myprofile',
     '/access-denied',
     '/access-denied/',

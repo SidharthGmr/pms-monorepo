@@ -65,9 +65,6 @@ export default function AuthLayout({ children, className, contentClassName }: Au
             © {year} {config.appName}. All rights reserved.
           </p>
           <nav className="flex items-center gap-4">
-            <Link href="/products" className="transition-colors hover:text-foreground">
-              Storefront
-            </Link>
             <Link href="/recover-password" className="transition-colors hover:text-foreground">
               Reset password
             </Link>

@@ -20,13 +20,15 @@ export default function Header() {
         <HeaderTopBar />
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex shrink-0 items-center" title={BRAND.name}>
-            <Image src="/logo-full.png" alt={BRAND.name} width={960} height={223} priority className="h-8 w-auto object-contain sm:h-9 dark:hidden" />
+            {/* Declared at display size (~36px tall) so next/image serves a small candidate
+                instead of the 1080w+ ones the old 960x223 declaration selected. Only the
+                light logo is preloaded; the dark one is hidden on first paint for most. */}
+            <Image src="/logo-full.png" alt={BRAND.name} width={155} height={36} priority className="h-8 w-auto object-contain sm:h-9 dark:hidden" />
             <Image
               src="/logo-full-light.png"
               alt={BRAND.name}
-              width={960}
-              height={223}
-              priority
+              width={155}
+              height={36}
               className="hidden h-8 w-auto object-contain sm:h-9 dark:block"
             />
           </Link>

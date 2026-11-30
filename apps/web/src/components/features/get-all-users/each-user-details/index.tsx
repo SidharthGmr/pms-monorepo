@@ -15,6 +15,7 @@ import useGetCurrentUser from '@/hooks/useGetCurrentUser';
 import { cn } from '@/lib/utils';
 import IUnitOfService from '@/services/interfaces/IUnitOfService';
 import { UserDto, Roles, StatusValues } from '@pms/types';
+import StaffDetails from '../staff';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -36,7 +37,6 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { ReactNode, useState } from 'react';
-import StaffDetails from '../staff';
 import EditUserPhoto from '../edit-photo';
 import EditUserProfile from '../edit-profile';
 

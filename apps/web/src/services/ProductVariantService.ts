@@ -5,7 +5,7 @@ import { container } from '@/config/ioc';
 import IHttpService from './interfaces/IHttpService';
 import IProductVariantService from './interfaces/IProductVariantService';
 
-import { CustomResponse as Response, ListResponseDto, ProductVariantCreateRequest, ProductVariantListItemDto, ProductVariantUpdateRequest, ProductVariantResponseDto, RateProductVariantModel, VariantRatingDto, ProductVariantFilterParams, ProductVariantListItemDto as VariantDetailDto } from '@pms/types';
+import { CustomResponse as Response, ListResponseDto, ProductVariantCreateRequest, ProductVariantListItemDto, ProductVariantUpdateRequest, ProductVariantResponseDto, ProductVariantFilterParams, ProductVariantListItemDto as VariantDetailDto } from '@pms/types';
 @injectable()
 export default class ProductVariantService implements IProductVariantService {
   private readonly httpService: IHttpService;
@@ -18,9 +18,6 @@ export default class ProductVariantService implements IProductVariantService {
     return this.httpService.call().get<VariantDetailDto, AxiosResponse<Response<VariantDetailDto>>>(`/product-variants/${id}`);
   }
 
-  rate(id: number, model: RateProductVariantModel): Promise<AxiosResponse<Response<VariantRatingDto>>> {
-    return this.httpService.call().post<VariantRatingDto, AxiosResponse<Response<VariantRatingDto>>>(`/product-variants/rating/${id}`, model);
-  }
 
   create(model: ProductVariantCreateRequest): Promise<AxiosResponse<Response<ProductVariantResponseDto>>> {
     return this.httpService.call().post<ProductVariantResponseDto, AxiosResponse<Response<ProductVariantResponseDto>>>('/product-variants', model);
